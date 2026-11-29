@@ -115,7 +115,7 @@ const __dirname = path.dirname(__filename);
 
 app.use(
   "/uploads",
-  express.static(path.join(__dirname, "../public/uploads"))
+  express.static(path.join(__dirname, "..", "public", "uploads"))
 );
 
 app.listen(3000);
@@ -130,5 +130,8 @@ fileURLToPath() converts that URL into a filesystem path.
 ... // home/user/my-project/src/server.js
 
 path.dirname() extracts the directory path.
+
+
+.. one folder up
 
 */
