@@ -6,16 +6,19 @@ Windows uses.      \  backslash
 Linux/macOS uses.  /  forward slash
 
 When using Node.js path.join(), 
-Node automatically uses the correct separator for the operating system. You don't need to manually worry about it.
+Node automatically uses the correct separator for the operating system. 
+You don't need to manually worry about it.
 
 It helps us create, join, normalize, and extract information from file paths in a platform-independent way.
 
 The Path module is useful when working with file and directory paths. 
 
-For example, when reading or writing files using the fs module, handling file uploads using Multer, or serving static files through Express. 
+For example, when reading or writing files using the fs module, handling file uploads using Multer, or 
+serving static files through Express. 
 It helps construct and manipulate paths in a platform-independent way."
 
-The Path module tells us where the file is. The fs module helps us work with the file.
+The Path module tells us where the file is. 
+The fs module helps us work with the file.
 
 */
 
@@ -100,7 +103,8 @@ console.log(uploadPath);
 
 /*
 
-In ES modules, __dirname is not available automatically. We can recreate it using fileURLToPath() and dirname().
+In ES modules, __dirname is not available automatically. 
+We can recreate it using fileURLToPath() and dirname().
 
 */
 
