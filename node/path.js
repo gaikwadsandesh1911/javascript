@@ -1,30 +1,28 @@
 /* path module
 
-Different operating systems use different path separators.
+The path module is useful when working with file and directory paths. 
 
-Windows uses.      \  backslash
-Linux/macOS uses.  /  forward slash
+The path module tells us where the file is. 
+The fs module helps us work with the file.
+
+Different operating systems use different path separators.
+like Windows uses( \ backslash) and Linux/macOS uses  ( /  forward slash )
+
+path module helps us create, join, and extract information from 
+file paths in platform independant way.
+
 
 When using Node.js path.join(), 
 Node automatically uses the correct separator for the operating system. 
 You don't need to manually worry about it.
 
-It helps us create, join, normalize, and extract information from file paths in a platform-independent way.
+in node js windows support /.
 
-The Path module is useful when working with file and directory paths. 
-
-For example, when reading or writing files using the fs module, handling file uploads using Multer, or 
-serving static files through Express. 
-It helps construct and manipulate paths in a platform-independent way."
-
-The Path module tells us where the file is. 
-The fs module helps us work with the file.
 
 */
 
 
-// path.join() : it joins multiple path segment into single path.
-
+// path.join(): it joins multiple path segment into single path.
 
 const path = require("path");
 
@@ -38,8 +36,8 @@ console.log(result);
 
 
 
-// path.resolve():  returns absolute path.
 
+// path.resolve():  returns absolute path.
 
 const path = require("path");
 
@@ -77,10 +75,9 @@ console.log(__dirname);
 
 
 
-process.cwd()
-
-if we want path relative to the directory
-from which the Node.js application was started.
+process.cwd(): 
+returns directory from which the Node.js application was started.
+mainly root directory
 
 inside server.js
 
@@ -90,11 +87,7 @@ console.log(process.cwd())    // my-project
 
 const path = require("path");
 
-const uploadPath = path.join(
-  process.cwd(),
-  "public",
-  "uploads"
-);
+const uploadPath = path.join(process.cwd(), "public", uploads");
 
 console.log(uploadPath);
 
@@ -139,3 +132,34 @@ path.dirname() extracts the directory path.
 .. one folder up
 
 */
+
+//–-----------------------------------------
+
+const filePath = "/users/sandesh/documents/resume.pdf";
+
+
+console.log(path.basename(filePath));    //resume.pdf.   returns filename only
+console.log(path.basename(filePath, ".pdf"));  // resume.   it removes extension
+
+console.log(path.dirname(filePath));    ///users/sandesh/documents.  returns directory of file path.
+
+console.log(path.extname(filePath));    // .pdf
+
+console.log(path.parse(filePath));  // returns object containing different part of path
+{
+  root: "/",
+  dir: "/users/sandesh/documents",
+  base: "resume.pdf",
+  ext: ".pdf",
+  name: "resume"
+}
+
+
+// path.format().  cretaes path using object "
+const result = path.format({
+  dir: "/users/sandesh/documents",
+  name: "resume",
+  ext: ".pdf"
+});
+
+console.log(result);     //   /users/sandesh/documents/resume.pdf
