@@ -380,40 +380,7 @@ console.log("Main thread continues...");
 
     Child Process   →   separate process → run another command/program
 
-    Cluster         →   multiple processes → scale Node.js server
-*/
-
-
-// ---------------------------------------------------
-
-
-//  file hanldling in node.js
-
-    import { readFile, appendFile, writeFile, unlink } from 'fs/promises';
-
-    const data = await readFile("data.txt", 'utf-8');
-
-    // write data to file
-    await writeFile("data.txt", "Hello Node.js");
-
-    // append content to file
-    await appendFile("data.txt", "\n new content")
-
-    // delete
-    await unlink('data.txt')
-
-    // search for other operations.
-
-
-    /*  File data is stored as bytes.
-        Those bytes represent text, images, videos etc.
-    
-        utf-8 tells Node.js to decode the bytes as UTF-8 text and 
-        return a JavaScript string.
-
-        but every file is not text file, some file are image file or pdf file.
-        those file handled as binary data, rather than decoded directly as UTF-8
-    */
+    Cluster         →   multiple processes → scale node.js server
 
 // ----------------------------------------------------
 
