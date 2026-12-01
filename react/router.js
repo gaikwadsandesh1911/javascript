@@ -279,64 +279,57 @@ function ProductDetails() {
 
 /* nested route
   
-   Nested routes allow us to define routes inside other routes. 
-   They are useful when multiple pages share a common layout
+   Nested routes allow us to define child routes inside a parent route.
 
-   The Outlet component specifies where the matching child route should appear.
+   The main purpose is to create a common layout for multiple related pages and 
+   render their child components inside that layout using the Outlet component.
 
 */
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-import {
-  Routes,
-  Route,
-  Outlet
-} from "react-router-dom";
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/dashboard" element={<DashboardLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="settings" element={<Settings />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}
 
-function Dashboard() {
+// An index route is the default child route rendered at the parent route's URL. It does not have its own path.
+
+
+import { Outlet, Link } from "react-router-dom";
+
+function DashboardLayout() {
   return (
     <div>
-      <h1>Dashboard</h1>
+      <h1>Dashboard Layout</h1>
+
+      <nav>
+        <Link to="/dashboard">Home</Link>
+        <Link to="/dashboard/profile">Profile</Link>
+        <Link to="/dashboard/settings">Settings</Link>
+      </nav>
+
       <Outlet />
     </div>
   );
 }
 
-function App() {
-  return (
-    <Routes>
-      <Route path="/dashboard" element={<Dashboard />}>
-        <Route
-          path="profile"
-          element={<h2>Profile</h2>}
-        />
-        <Route
-          path="settings"
-          element={<h2>Settings</h2>}
-        />
-      </Route>
-    </Routes>
-  );
-}
-
-
-// An index route is the default child route rendered at the parent route's URL. It does not have its own path.
-
-<Route path="/dashboard" element={<Dashboard />}>
-  <Route
-    index
-    element={<h2>Dashboard Home</h2>}
-  />
-
-  <Route
-    path="profile"
-    element={<h2>Profile</h2>}
-  />
-</Route>
-
+//---–------------------------------------------------------
 
 /* protected route.
 
-   A protected route checks whether the user is authenticated before rendering a component. 
+   A Protected Route allows users to access a particular page 
+   only if they satisfy a specific condition.
+
+   mainly used for authentication.
 
 */
 
@@ -346,50 +339,95 @@ function ProtectedRoute() {
     
   const isLoggedIn = true; // Example only
 
-  return isLoggedIn
-    ? <Outlet />
-    : <Navigate to="/login" replace />;
+  return isLoggedIn ? <Outlet /> : <Navigate to="/login" replace />;
 }
 
 
 
-<Route element={<ProtectedRoute />}>
-  <Route
-    path="/dashboard"
-    element={<Dashboard />}
-  />
-  <Route
-    path="/profile"
-    element={<Profile />}
-  />
-</Route>
+import { Routes, Route } from "react-router-dom";
 
+function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+
+      <Route element={<ProtectedRoute />}>
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/settings" element={<Settings />} />
+      </Route>
+    </Routes>
+  );
+}
+
+// - - - - - -
+
+// protected route using children prop
+
+import { Navigate } from "react-router-dom";
+
+function ProtectedRoute({ children }) {
+  const isAuthenticated = true
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
+
+
+import { Routes, Route } from "react-router-dom";
+
+function App() {
+  return (
+    <Routes>
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route path="/login" element={<Login />} />
+    </Routes>
+  );
+}
+
+
+//-------------------------------------------------------------
 
 /* lazy loading
 
-  Lazy loading is a technique in which a component or resource is loaded only when it is needed, 
+  Lazy loading is a technique in which a component is loaded only when it is needed, 
   rather than loading everything upfront. 
 
-   In React, we commonly use React.lazy() and Suspense to load components dynamically and 
-   reduce the initial JavaScript bundle size
+  It helps reduce the initial JavaScript bundle size and 
+  can improve the initial loading performance of an application.
+
+   React provides:
+     lazy() – Loads a component dynamically.
+     Suspense – Displays fallback UI while the component is loading.
 
 */
 
 import { lazy, Suspense } from "react";
+import { Routes, Route } from "react-router-dom";
 
+const Home = lazy(() => import("./Home"));
 const Dashboard = lazy(() => import("./Dashboard"));
+const Profile = lazy(() => import("./Profile"));
 
 function App() {
   return (
-    <Suspense fallback={<p>Loading...</p>}>
-      <Dashboard />
+    <Suspense fallback={<p>Loading page...</p>}>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/profile" element={<Profile />} />
+      </Routes>
     </Suspense>
   );
 }
-
-export default App;
-
-/*
-   Suspense is a React component that displays fallback content while its child is waiting for a supported resource to load, 
-   such as a component imported using React.lazy().
-*/
