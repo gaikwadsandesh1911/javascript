@@ -47,8 +47,8 @@ function App() {
     
     Routes:  its container to Route
     
-    Route:   it defines the URL using path attribute and 
-             using element attribute it render appropriate component on that url.
+    Route:   it defines the URL using path prop and 
+             using element prop it render appropriate component on that url.
 */
 
 
