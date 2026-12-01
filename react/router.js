@@ -1,7 +1,10 @@
 /* React Router
 
-        React Router DOM is a library used to implement client-side routing in React applications. 
-        Basically it displays the appropriate component based on the URL, without realoading entire page.
+    To implement client-side navigation in React applications, 
+    react-router-dom library is used.
+
+    It displays the appropriate component based on the URL, 
+    without reloading entire page.
 
 */
 
@@ -38,20 +41,24 @@ function App() {
     BrowserRouter is a router component that uses the browser's History API 
     to manage client-side navigation and keep the UI synchronized with the URL
     
-    The components inside BrowserRouter can use React Router features such Link, and useNavigate.
+    The components enclosed within BrowserRouter can use React Router features 
+    such as Link, and useNavigate.
     
     
     Routes:  its container to Route
     
-    Route:   it defines the URL path and the component to render for that path.
+    Route:   it defines the URL using path attribute and 
+             using element attribute it render appropriate component on that url.
 */
 
 
 /* Link vs a
 
-   Link is a React Router component that navigates between routes without performing a full page reload. 
+   Link is a React Router component that navigates between routes 
+   without reloading full page. 
 
-   A normal anchor tag (a) usually requests the linked document from the server, causing a full page reload.
+   A normal anchor tag (a) usually send request to the server, 
+   causing a full page reload.
 
 */
 
@@ -72,10 +79,10 @@ function Navbar() {
 
 /* useNavigate()
 
-    useNavigate is a React Router hook that allows us to navigate programmatically from JavaScript code, 
-    such as after form submission, login, or another user action.
+    useNavigate hook navigate between routes programmatically through JavaScript code, 
+    usually used on event handlers. 
+    some use cases are, after login or registration, after updating records
  
-
 */
 
 import { useNavigate } from "react-router-dom";
@@ -83,11 +90,17 @@ import { useNavigate } from "react-router-dom";
 function Login() {
     
   const navigate = useNavigate();
+  
+  const handleLogin = async () => {
 
-  function handleLogin() {
-    // Login logic
-    navigate("/dashboard");
-  }
+    // Login API request
+    const response = await loginUser();
+
+    if (response.success) {
+      navigate("/dashboard");
+    }
+
+  };
 
   return (
     <button onClick={handleLogin}>
@@ -104,14 +117,9 @@ navigate("/dashboard", { replace: true });
 
 /* Navigate
 
-   Navigate is a React Router component that redirects the user to another route.
-   
- 
-   Navigate — declarative redirect through JSX.
-
-   useNavigate — programmatic navigation inside event handlers or other code.
-   
-   Link — navigation through a link.
+   Navigate component used to redirect to specified route on component renders.
+  
+   It is mostly use for protected route.
 
 */
 
@@ -128,21 +136,38 @@ function Profile() {
   return <h1>Profile Page</h1>;
 }
 
-/*
+//-------------------------------------------
 
-<Navigate to="/login" replace />
+<Navigate to="/login" replace /> 
+     // or 
+<Navigate to="/login" replace={true} /> 
+
 
 navigate("/login", { replace: true });
+
+/*
 
  means don't add a new history entry; replace the current one instead.
  so the replaced entry is not available through the Back button.
 
+For example, suppose a user is on the login page and successfully logs in. 
+If we use navigate('/dashboard'), a new history entry is added, 
+so the browser history becomes Home → Login → Dashboard.
+
+But if we use navigate('/dashboard', { replace: true }), 
+the current Login entry is replaced with Dashboard. 
+So the history becomes Home → Dashboard.
+
+This is useful when we don't want users to navigate back to the previous route 
+using the browser's Back button."
+
 */
+
 
 
 /* useParams()
 
-   useParams is a hook used to access dynamic parameters from the current URL.
+   useParams hook used to access dynamic parameter value from the current URL.
 
    URL :  /users/101
 
@@ -162,7 +187,7 @@ function User() {
 
 /* useSearchParams()
 
-   useSearchParams is a hook used to read and update query parameters in the URL.
+   useSearchParams hook used to read and update query parameters in the URL.
 
    /products?category=mobile&page=2
 
@@ -195,12 +220,69 @@ function Products() {
 }
 
 
+/* useLocation
+   
+     useLocation() hook gives information about current url.
+
+    It returns a location object containing properties such as:
+      pathname – Current URL path.
+      search – Query string, including ?.
+      hash – URL hash.
+      state – Data passed through navigation.
+      key – Unique key associated with the location
+    
+*/
+
+// if current url is is:    /products/101?category=mobile#reviews
+
+import { useLocation } from "react-router-dom";
+
+function Home() {
+  const location = useLocation();
+
+  console.log(location);
+
+  return <h1>Home Page</h1>;
+}
+// location.pathname.      /products/101
+// location.search.        ?category=mobile
+// location.hash.          #reviews
+
+
+
+import { useNavigate } from "react-router-dom";
+
+function Products() {
+  const navigate = useNavigate();
+
+  function handleClick() {
+    navigate("/product/101", {
+      state: { productName: "iPhone" }
+    });
+  }
+
+  return <button onClick={handleClick}>View Product</button>;
+}
+
+
+import { useLocation } from "react-router-dom";
+
+function ProductDetails() {
+  const location = useLocation();
+
+  const product = location.state?.productName;
+
+  return <h1>{product}</h1>;
+}
+
+//----------------------------------------------------------------
+
 /* nested route
   
    Nested routes allow us to define routes inside other routes. 
    They are useful when multiple pages share a common layout
 
-  The Outlet component specifies where the matching child route should appear.
+   The Outlet component specifies where the matching child route should appear.
 
 */
 
