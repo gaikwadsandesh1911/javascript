@@ -1,40 +1,62 @@
 /* useFormStatus()
 
-   its react hook mostly used in child component that provides information about
-   submission status of parent component form.
+    is used .. to access the status of a parent component form submission, 
+    such as whether the form is currently pending.
 
-   it is used to display pending state, and disable button while form is being submitted
+   it is used to display pending indicator, and 
+   disable submit button while form is being submitted
 
 */
 
-function RegistrationForm() {
+import { useFormStatus } from "react-dom";
 
-    async function submitForm(formData) {
-        const name = formData.get("name");
+async function registerAction(formData) {
+    
+  const name = formData.get("name");
+  const email = formData.get("email");
 
-        await new Promise(resolve =>
-            setTimeout(resolve, 2000)
-        );
+  try {
+    const response = await fetch(
+      "http://localhost:5000/api/register",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name, email })
+      }
+    );
 
-        console.log(name);
+    const result = await response.json();
+
+    if (!response.ok) {
+      console.log(result.message);
+      return;
     }
 
-    return (
-        <form action={submitForm}>
-            <input
-                type="text"
-                name="name"
-                placeholder="Enter name"
-            />
+    console.log("Registration successful", result);
 
-            <SubmitButton />
-        </form>
-    );
+  } catch (error) {
+    console.error(error);
+  }
 }
 
-export default RegistrationForm;
+function Register() {
+    
+  return (
+    <form action={registerAction}>
+      <input name="name" placeholder="Name" />
 
+      <input name="email" type="email" placeholder="Email" />
 
+      <SubmitButton />
+    </form>
+  );
+}
+
+export default Register;
+
+// ------------------------------------------------
 // SubmitButton.jsx
 
 import { useFormStatus } from "react-dom";
