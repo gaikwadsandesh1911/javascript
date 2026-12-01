@@ -101,6 +101,14 @@ function App() {
   };
 
   const [state, formAction, isPending] = useActionState(registerUser, initialState);
+  
+  // navigate user on success.
+  const navigate = useNavigate();  
+  useEffect(() => {
+    if (state.success) {
+      navigate("/dashboard");
+    }
+  }, [state.success, navigate])
 
   return (
     <div>
