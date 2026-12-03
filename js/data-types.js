@@ -43,7 +43,10 @@
     let fun = ()=> {}
     typeof fun  // function
 
-    // Function is an object, but typeof specifically returns "function" for callable function objects.
+    // Function is also considered object in.    js,
+       that's why we use call(), apply(), bind() methods on function
+
+       but typeof specifically returns "function".
 
 // ---------------------------------------------------------------------------
 
