@@ -1,9 +1,9 @@
 /* Fetch api
 
-    Fetch api is built-in api in js which is used to 
-    make http request to server or external api.
+    Fetch api by browser provides fetch() function.
 
-    it provides methods like GET, POST, PUT, PATCH, DELETE to perform operations.
+    using fetch function we make http request using methods like:
+    GET, POST, PUT, PATCH, DELETE to perform operations.
 
     fetch returns an promise so we can handle it using then() and cath()
     or more commonly async/await
