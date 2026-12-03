@@ -19,12 +19,16 @@
 */
 
 /* call(), apply(), bind()
+ 
+    in js, function is also considered as an object,
+    call(), apply(), bind() methods belongs to Function object.
 
-    we can explicitly set the value of this keyword using these methods
+    we call these methods on function and 
+    explicitly set the value of this keyword.
 
 */
 
-// call... invoke function immediatly and pass value one by one
+// call... invoke function immediatly and accepts arguments individually.
 
 const user = {
   name: "sandesh",
@@ -37,13 +41,13 @@ function greet(city, country) {
 
 greet.call(user, "mumbai", "india");
 
-// apply... invoke function immediately but pass argument in form of array.
+// apply... invoke function immediately but accepts argument as an array.
 function greet(city, country) {
   console.log(`${this.name} from ${city}, ${country}.`);
 }
 greet.apply(user, ["mumbai", "india"]);
 
-// bind... does not invoke function immediately it return new function.
+// bind... it return new function, with bound means remember value of this. 
 function greet(city, country) {
   console.log(`${this.name} from ${city}, ${country}.`);
 }
@@ -76,7 +80,7 @@ const nums = [10, 20, 30];
 
 let ans = sum.apply(null, nums);
 
-// apply... you may fix some arguments now and pass the rest letter
+// bind... you may fix some arguments now and pass the rest letter
 function add(a, b) {
   return a + b;
 }
