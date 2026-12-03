@@ -1,7 +1,6 @@
 /* Class
 
     a class is blueprint(template) for creating an object.
-    It defines properties(data) and methods(functions) that every object will have, created from that class.
 
     If we have to create multiple objects with simillar properties and methods class is used.
     so we do not have repeated code.
@@ -81,7 +80,7 @@ User.isValidEmail('sandesh@gmail.com')
 
 class BankAccouunt {
 
-    #balance
+    #balance. // private property
 
     constructor(balance) {
         this.#balance = balance;
@@ -121,7 +120,7 @@ accountHolder.withdraw(1000);   //
 
 /* OOPs ( Object Oriented Programming )
 
-    Its programming paradigm, where we organize program around Objects.
+    Its programming paradigm(aproach), where we organize program around Objects.
     which contains data(properties) and method(function)
 
     There are four pillars of OOPs:
@@ -133,28 +132,34 @@ accountHolder.withdraw(1000);   //
 
 
         Encapsulation:
-            Its process of bundling data and related method inside a class and
-            restricting direct access to internal data outside class.
-                eg. we make the balance property private and allow it to be accessed or modified only through methods like deposit() or withdraw().
+            bundling data and method inside a class and
+            restricting data to access outside class, by making them private.
+                eg. we make the balance property private and allow it to be accessed or 
+                     modified only through methods like deposit() or withdraw().
 
 
         Inheritance:
-            child class can acquire properties and method of parent class.
+            child class can use properties and method of parent class.
+            which allow code reusability
 
-            1. single:      One child inherits from one parent.
-            2. multilevel:  class inherits from a class, and another class inherits from that child
+            1. single:      One child inherits from one parent only.
+            2. multilevel:  child inherits from a parent, and another class inherits from that child
             3. multiple:    one child inherits from multiple parent. ** js does not support.
             4. Hierarchical: multiple child inherits from same parent.
         
         Polymorphism:
             means "many forms".
-            It allow same method behave differently depending on the object that uses it.
+            It allow same method perform different behaviour based on the object that uses it.
 
             we have two types of polymorphism:
 
-            1. compile time polymorphism: eg. method overloading 
+            1. compile time polymorphism: 
+                  - method to be executed is determined at compile time based on method signature and arguments
+                  - can be achieve using method overloading 
 
-            2. runtime polymorphism: eg. method overriding 
+            2. runtime polymorphism:
+                  - method to be executed is determined at runtime based on actual object.
+                  - can be achieve using method overriding 
 */
 
 // --------------------------------------------------------
@@ -167,17 +172,17 @@ accountHolder.withdraw(1000);   //
 
 
     Method Overloading:
-        means having multiple methods with the same name but different parameters.
-
+        means multiple methods having same name but different parameters.
 
 
             ** js does not support traditional method overloading.
                we achieve simillar behaviour using optional parameter with default value.
+               or checking if parameter is undefined
 
             
     Method Overriding:
-        when a child class provides its own implementation of a method 
-        that is already exists in the parent class.
+        child class provides its own implementation of a method that is 
+        already defined in the parent class using same name.
 
 */
 
@@ -207,6 +212,7 @@ console.log(dog.breed); // Labrador
 // method overloading
 
 class Calculator {
+    
     add(a, b) {
         return a + b;
     }
@@ -221,6 +227,7 @@ class Calculator {
 // we can achieve simillar 
 
 class Calculator {
+    
     add(a, b, c = 0) {
         return a + b + c;
     }
