@@ -1,9 +1,9 @@
 /* this keyword
 
-    this keyword belongs to object.. that is executing or calling 
-    current function.
+    - when we call function as method of an object
+      this keyword refers to that object.
 
-    - in global context this belongs to window object
+    - in global scope, this refers to window object
         eg. console.log(this)   .. window
 
     - in regular function
@@ -13,9 +13,28 @@
     - arrow function do not have their own value for this,
       it takes from surrounding lexical scope.
 
-    - in constructor function this belongs to newly created object.
+    - in constructor function this refers to newly created object.
       
 
+*/
+
+// normally, when we call function as method of object, this refers to that object.
+const user1 = {
+  name: "Sandesh",
+  greet: function () {
+    console.log(`Hello, ${this.name}`);
+  }
+};
+
+user1.greet(); 
+// Hello, Sandesh
+
+
+/*
+   Now suppose another object wants to use the same greet() function.
+   Instead of creating the function again, we can borrow it.
+  
+   This is where call(), apply(), bind() comes in.
 */
 
 /* call(), apply(), bind()
@@ -23,23 +42,34 @@
     in js, function is also considered as an object,
     call(), apply(), bind() methods belongs to Function object.
 
-    we call these methods on function and 
+    we can call these methods on function and 
     explicitly set the value of this keyword.
 
 */
 
-// call... invoke function immediatly and accepts arguments individually.
 
-const user = {
-  name: "sandesh",
+// call... invoke function immediatly and accepts arguments individually.
+const user1 = {
+  name: "Sandesh"
+};
+
+const user2 = {
+  name: "Rahul"
 };
 
 function greet(city, country) {
-  console.log(`${this.name} from ${city}, ${country}.`);
-  //  this belongs to user object.
+  console.log(`Hello ${this.name} from ${city}, ${country}`);
 }
 
-greet.call(user, "mumbai", "india");
+greet.call(user1, "Mumbai", "India");
+// Hello Sandesh from Mumbai, India
+
+greet.call(user2, "Pune", "India");
+// Hello Rahul from Pune, India
+
+
+//----------------------------------------------------------------------
+
 
 // apply... invoke function immediately but accepts argument as an array.
 function greet(city, country) {
@@ -47,44 +77,50 @@ function greet(city, country) {
 }
 greet.apply(user, ["mumbai", "india"]);
 
-// bind... it return new function, with bound means remember value of this. 
-function greet(city, country) {
-  console.log(`${this.name} from ${city}, ${country}.`);
-}
 
-const newBound = greet.bind(user, "mumbai", "india");
-newBound();
+//--------------------------–----------------------------------------------
 
-// real world eg.
 
-// call... we can borrow method of object. to another object using call.
-const person1 = {
-  name: "sandesh",
-  greet: function () {
-    console.log(`hello, ${this.name}`);
-  },
+// bind... it return new function, with permanemtly bound, this value.
+/*
+    permanently bound means...
+        returned function remember value of this, that we provided to bind(). and 
+        can not be changed through another call(), apply(), bind()
+    
+*/
+
+const user = {
+  name: "Sandesh"
 };
 
-const person2 = {
-  name: "brock",
+function greet(city) {
+  console.log(`Hello ${this.name} from ${city}`);
+}
+
+const newGreet = greet.bind(user, "Mumbai");
+
+newGreet();
+// Hello Sandesh from Mumbai
+
+newGreet();
+// Hello Sandesh from Mumbai
+
+//------------
+
+// eg 2
+const user1 = {
+  name: "Sandesh"
 };
 
-person1.greet.call(person2); //person2 borrow method from person1
+const user2 = {
+  name: "Rahul"
+};
 
-// apply... when arguments are already in array
-function sum(a, b, c) {
-  return a + b + c;
+function greet() {
+  console.log(this.name);
 }
 
-const nums = [10, 20, 30];
+const newGreet = greet.bind(user1);
 
-let ans = sum.apply(null, nums);
-
-// bind... you may fix some arguments now and pass the rest letter
-function add(a, b) {
-  return a + b;
-}
-
-const rest = add.bind(null, 5);
-
-const result = rest(10); // 15
+newGreet(); // Sandesh
+newGreet.call(user2); // Sandesh
