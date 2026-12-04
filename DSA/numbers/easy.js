@@ -14,7 +14,7 @@ let reverse = 0;
 while (num > 0) {
   let last_digit = num % 10;
   reverse = reverse * 10 + last_digit;
-  num = parseInt(num / 10); //removes decimal part of devision, removes last number.
+  num = Math.floor(num / 10); //removes decimal part of devision, removes last number.
 }
 // console.log(reverse);
 
@@ -29,7 +29,7 @@ let summ = 0;
 while (nmb > 0) {
   let last_digit = nmb % 10;
   summ = summ + last_digit;
-  nmb = parseInt(nmb / 10);
+  nmb = Math.floor(nmb / 10);
 }
 // console.log(summ);
 
@@ -45,7 +45,7 @@ let reversee = 0;
 while (numberrr > 0) {
   let last_digit = numberrr % 10;
   reversee = reversee * 10 + last_digit;
-  numberrr = parseInt(numberrr / 10);
+  numberrr = Math.floor(numberrr / 10);
 }
 
 if (original === reversee) {
@@ -72,7 +72,7 @@ let digits = isArmNum.toString().length;
 while (isArmNum > 0) {
   let last_digit = isArmNum % 10;
   sum = sum + last_digit ** digits;
-  isArmNum = parseInt(isArmNum / 10);
+  isArmNum = Math.floor(isArmNum / 10);
 }
 
 if (sum === original_num) {
