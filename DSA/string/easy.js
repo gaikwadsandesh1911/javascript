@@ -14,6 +14,26 @@ reverseString();
 
 // ----------------------------------------
 
+
+// reverse word
+
+function reverseWords(str) {
+    let words = str.split(" ");  //["I", "love", "JavaScript"]
+    let reversed = [];
+
+    for (let i = words.length - 1; i >= 0; i--) {
+        reversed.push(words[i]);
+    }
+
+    return reversed.join(" ");
+}
+
+console.log(reverseWords("I love JavaScript"));
+// JavaScript love I
+
+
+//---------------------------------------------------------------
+
 // check if string palindrom.  palindrome that reads same forward and backward
 // eg. madam, level, radar
 
@@ -158,6 +178,21 @@ console.log(countWords("  Hello   World  ")); // 2
 
 //---------+-------------------------------------------
 
+// remove all spaces
+
+function removeSpaces(str) {
+  
+    let result = str.split(" ").filter(char => char !== "").join("");
+
+    return result;
+}
+
+console.log(removeSpaces("Hello World"));       // HelloWorld
+console.log(removeSpaces("I love JavaScript")); // IloveJavaScript
+
+
+//------------------------------------------------------
+
 // remove duplicate character
 
 function removeDuplicates(str) {
@@ -189,3 +224,16 @@ function firstNonRepeating(str) {
 
 console.log(firstNonRepeating("swiss")); // w
 console.log(firstNonRepeating("aabbcc")); // null
+
+//------------------------------------------
+
+// replace spaces with %20
+function replaceSpaces(str) {
+    return str.replaceAll(" ", "%20");
+}
+
+console.log(replaceSpaces("Hello World")); 
+// Hello%20World
+
+console.log(replaceSpaces("I love JavaScript"));
+// I%20love%20JavaScript
