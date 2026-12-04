@@ -146,15 +146,3 @@ countVC();
 */
 
 // -----------------------------------------
-
-function countWords () {
-    let str = " i love ";
-    let count = 0;
-    for(let i = 0; i < str.length; i++) {
-        if(str[i] !== " "){
-            count++;
-        }
-    }
-    console.log(count);
-};
-countWords();
