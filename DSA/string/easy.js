@@ -1,6 +1,7 @@
 // reverse a string
 
 function reverseString() {
+  
   let string = "hello";
   let reverse = "";
 
@@ -11,7 +12,7 @@ function reverseString() {
 }
 reverseString();
 
-// ----------------------------------------------------------
+// ----------------------------------------
 
 // check if string palindrom.  palindrome that reads same forward and backward
 // eg. madam, level, radar
@@ -32,7 +33,7 @@ function isPalindrom() {
 }
 isPalindrom();
 
-// -------------------------------------------
+// -----------------------------------------
 
 // count frequency of each char in string
 
@@ -51,73 +52,30 @@ function countFrequency() {
 }
 countFrequency();
 
-// ---------------------------------------------------------
+// ----------------------------------------------
 
 // check if string anagram
 // Two strings are anagrams if they contain the same characters with the same frequency, but the characters may be in a different order
 
-function isAnagram() {
-  let str1 = "listen";
-  let str2 = "silent";
+function checkAnagram(str1, str2) {
+  
+    if (str1.length !== str2.length) {
+        return false;
+    }
 
-  let arr1 = str1.split("");
-  let arr2 = str2.split("");
+    let ans1 = str1.toLowerCase().split("").sort().join("");
+    let ans2 = str2.toLowerCase().split("").sort().join("");
 
-  let ans1 = arr1.sort().join("");
-  let ans2 = arr2.sort().join("");
-
-  if (ans1 == ans2) {
-    console.log("string is anagram");
-  } else {
-    console.log("string is not anagram");
-  }
+    return ans1 === ans2;
 }
-isAnagram();
 
-// type 2
-function isAnagramString() {
-  let str1 = "silent";
-  let str2 = "listee";
+console.log(checkAnagram("listen", "silent")); // true
+console.log(checkAnagram("hello", "world"));   // false
 
-  if (str1.length != str2.length) {
-    console.log("not a anagram");
-  } else {
-
-    let frequency = {};
-
-    for (let i = 0; i < str1.length; i++) {
-      let char = str1[i];
-      if (frequency[char]) {
-        frequency[char]++;
-      } else {
-        frequency[char] = 1;
-      }
-    }
-
-    let isAnagram = true;
-
-    for (let i = 0; i < str2.length; i++) {
-      let char = str2[i];
-
-      if (!frequency[char]) {
-        isAnagram = false;
-        break;
-      }
-      frequency[char]--;
-    }
-
-    if (isAnagram) {
-      console.log("string is anagram");
-    } else {
-      console.log("not a anagram");
-    }
-  }
-}
-isAnagramString();
-
-// ---------------------------------------------------------
+// --------------------------------------------------
 
 // count vowels and consonants
+
 function countVC() {
     let str = "hello world";
     let vowels = 0;
@@ -145,4 +103,89 @@ countVC();
     It ensures that spaces, numbers, and special characters are not counted as vowels or consonants.
 */
 
-// -----------------------------------------
+// -------------------------------------------------
+
+// find longest word
+
+function findLongestWord(str) {
+  
+    let words = str.split(" "); // convert string into array based on separater, here space is separator
+    let longest = "";
+
+    for (let i = 0; i < words.length; i++) {
+        if (words[i].length > longest.length) {
+            longest = words[i];
+        }
+    }
+
+    return longest;
+}
+
+console.log(findLongestWord("I am learning JavaScript programming"));
+
+//----------+-----------------------------------------
+
+// capitalize first letter of each word
+
+function capitalizeWords(str) {
+    let words = str.split(" ");
+
+    let result = words.map((word) => {
+        return word.charAt(0).toUpperCase() + word.slice(1);
+    });
+
+    return result.join(" ");
+}
+
+console.log(capitalizeWords("hello world javascript"));
+// Hello World Javascript
+
+//------------------------------------------------------
+
+// count words
+
+function countWords(str) {
+  
+    let words = str.split(" ");
+
+    let result = words.filter(word => word !== "");
+
+    return result.length;
+}
+
+console.log(countWords("  Hello   World  ")); // 2
+
+
+//---------+-------------------------------------------
+
+// remove duplicate character
+
+function removeDuplicates(str) {
+  
+    let uniqueChars = new Set(str);
+
+    let arr = [...uniqueChars];
+
+    return arr.join("");
+}
+
+console.log(removeDuplicates("programming")); // progamin
+
+//-------------------------------------------------------
+
+
+// find first non repeating char
+
+function firstNonRepeating(str) {
+  
+    for (let i = 0; i < str.length; i++) {
+        if (str.indexOf(str[i]) === str.lastIndexOf(str[i])) { // if both indexes same.
+            return str[i];
+        }
+    }
+
+    return null;
+}
+
+console.log(firstNonRepeating("swiss")); // w
+console.log(firstNonRepeating("aabbcc")); // null
