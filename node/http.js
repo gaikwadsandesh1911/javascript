@@ -15,9 +15,12 @@ const server = http.createServer((req, res) => {
         res.end("Welcome to Home Page");
 
     } else if (req.url === "/about") {
-        res.statusCode = 200;
-        res.setHeader("Content-Type", "text/plain");
-        res.end("Welcome to About Page");
+        res.writeHead(200, {
+            "Content-Type": "application/json"   // type of response
+        })
+        res.end(JSON.stringify({
+            message: "Hello from Node"
+        }))
 
     } else {
         res.statusCode = 404;
