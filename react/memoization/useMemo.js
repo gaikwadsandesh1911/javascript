@@ -52,6 +52,7 @@ function App() {
 
 export default App;
 
+// when click on btn, product filtering has nothing to do with click btn, still it executed every time. solution useMemo
 
 // -------------------------------------------------------------------
 
@@ -108,3 +109,5 @@ function App() {
 }
 
 export default App
+
+// now only when we use input box then only filtering executed, click btn will not executed filtering function
