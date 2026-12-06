@@ -30,7 +30,12 @@ const Child = React.memo(({ onClick }) => {
   return <button onClick={onClick}>Child Button</button>;
 });
 
+/* 
+when input value is changed, still child component renders, 
+because child renders with parent rendering.
 
+Child has nothing to do with input. it's related to btn click. solution useCallback
+/*
 // ---------------------------------------------------------------------------
 
 
@@ -70,4 +75,5 @@ const Child = React.memo(({ onClick }) => {
   return <button onClick={onClick}>Child Button</button>;
 });
 
+// now Child not renders with parents input value change.
 
