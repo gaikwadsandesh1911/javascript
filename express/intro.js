@@ -7,7 +7,6 @@
 
     It is mainly used to build REST API and web applications.
 
-
 */
 
 
@@ -23,7 +22,9 @@
         - etc.
 */
 
+
 // ----------------------------------------------------------
+
 
 /* API
 
@@ -44,7 +45,9 @@
 
 */
 
+
 // ---------------------------------------------------
+
 
 /* how we create express or node app.
 
@@ -53,10 +56,25 @@
 
     now install express and other dependecies.
     
+*/
+
+
+// ----------------------------------------------------
+
+
+/* express architecture and req res cycle.
+
+   - express server receives request sent from client,
+   - The request passes through different middleware functions, 
+      such as JSON parsing, authentication and validation.
+   - matches the request with the appropriate route and 
+      handles the business logic, interacts with the database if required
+   - sends http response back to client
 
 */
 
-// ----------------------------------------------------
+
+// -----------------------------------------------------
 
 
 /* process
