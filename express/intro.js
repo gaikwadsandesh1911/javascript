@@ -1,19 +1,20 @@
 /* What is express.js
 
-    Express.js is lightweight, minimal & flexible framework for Node.js.
-    Which is built on node.js's core http module.
+    Express.js is a minimal and flexible web application framework built on top of node.js
+    
+    It simplify backend development with node js by providing features like,
+    routing, middleware, http request-response handling and error handling.
 
-    It is mainly used to build web server and REST API's.
+    It is mainly used to build REST API and web applications.
 
-    It provides features like routing, middleware, handling http request & response and error handling.
-    which makes backend development with node.js easier and more structured.
 
 */
 
 
 /* minimal and flexible
 
-    Minimal means Express gives you only the basic building blocks (routing + middleware + req, res handling).
+    Minimal means Express gives you only the basic building blocks like:
+    (routing + middleware + + error handling + req-res handling).
 
     Flexible means it doesn't force you to follow fixed or strict architecture.
     We can structure our project in any ways.
@@ -27,8 +28,7 @@
 /* API
 
     API stands for application programming interface, 
-    they are the set of rules, 
-    which allow communication between different software system and exchange data.
+    they are the set of rules, which communication between different software system and exchange data.
 
     we have, 
         - web api's
