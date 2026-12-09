@@ -11,14 +11,38 @@
 
 /*. React server component ( RSC )
 
-    - by default every component is RSC in next.js App router.
-    - Server Component executed on server and send its ready to display html and rsc payload to client
-    - server component can also render child component as its children
-    - RSC payload contains
+    - by default every component is server component in next.js App router.
+
+    - Server Component executed on server and can directly access databases, 
+      handle api, and can use other server side resources
+
+    - server component can also render child component as its children and send props.
+
+    - next.js send HTML for display initial UI, RSC payload for React to understand component tree
+      and client components js for hydration and interactivity.
+      
+       The RSC Payload contains rendered output of Server Component,
+       references to Client Components, and the props passed to them
     
+*/
 
-   
+/*. Client component
 
+    - client component is created using "use client" directive,
+      It is also pre-rendered on server and generate initial HTML,
+
+    - Browser recieves HTML and display UI and download javascript
+
+    - React uses that javascript to hydrate component, 
+      by attaching event handlers to make UI interacive in browser.
+
+*/
+
+/*. Hydration
+
+    Hydration is process of attaching event handlers and 
+    initialize client side logic to existing server- renderd html.
+    hydration make UI interactive in browser.
 
 */
 
