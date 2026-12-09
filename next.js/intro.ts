@@ -18,11 +18,14 @@
 
     - server component can also render child component as its children and send props.
 
-    - next.js send HTML for display initial UI, RSC payload for React to understand component tree
-      and client components js for hydration and interactivity.
+    - next.js sends: 
+            - server rendered HTML for display initial UI, 
+            - RSC payload for React to understand component tree and
+            - client components js for hydration and interactivity.
       
-       The RSC Payload contains rendered output of Server Component,
-       references to Client Components, and the props passed to them
+       The RSC Payload contains:
+            - rendered output of Server Component,
+            - references to Client Components, and the props passed to them
     
 */
 
@@ -40,11 +43,74 @@
 
 /*. Hydration
 
-    Hydration is process of attaching event handlers and 
-    initialize client side logic to existing server- renderd html.
+    Hydration is a process, in which React initialize component logic and 
+    attach event handlers to existing server- renderd html.
     hydration make UI interactive in browser.
 
 */
+
+/* hydration mismatch or hydration error
+
+   as we know, client component also pre-render on server and generate HTML.
+   after downloading javascript, React execute client component again in browser.
+
+   React expect, initial client side rendered output to match with existing server rendered HTML.
+
+   if they dont match, React detect mismatch during hydration.
+
+   - causes of hydration mismatch:
+        1. use timing function without useEffect.
+        2. access browser api without directly without useEffect.
+        3. invalid HTML nesting, div tag inside p.
+   
+
+*/
+
+"use client";
+
+export default function Home() {
+  return (
+    <div>
+      <h1>{new Date().toLocaleTimeString()}</h1>
+    </div>
+  );
+}
+
+/*
+    when client component pre-render on server it generate html with different value for time.
+
+    and when browser execute client component again after downloading javascript,
+    it also generate different value for time
+
+    React detect hydration mismatch
+*/
+
+// solution to hydration mismatch
+"use client";
+
+import { useEffect, useState } from "react";
+
+export default function Home() {
+
+  const [time, setTime] = useState("");
+
+  useEffect(() => {
+    setTime(new Date().toLocaleTimeString());
+  }, []);
+
+  return (
+    <div>
+      <h1>{time || "Loading..."}</h1>
+    </div>
+  );
+}
+
+/* 
+   Both server and initial browser rendering display Loading....
+   After hydration, the browser displays the actual time.
+
+*/
+
 
 // ---------------------------------------------------------
 
