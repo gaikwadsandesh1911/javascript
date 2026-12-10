@@ -1,140 +1,3 @@
-/*  Caching...
-
-    Next.js improve performance of our application and reduce cost
-    by caching rendering work and data request ( fetch () function )
-
-    Routes are statically rendered and data request are Cached by default
-    unless you opt out.
-
-    caching happens in production mode only.
-    There is no caching in development mode.
-
-
-    **Important:**
-        Cache become ineligible if they use dynamic rendering features such as `cookies()`, `headers()`.
-
-    
-*/
-
-/*  as request travels from client to server we have four layers of caching.
-
-
-        Browser
-        │
-        ▼
-        1. Router Cache (Client)
-        │
-        ├── Cache Hit ✅ → Use cached RSC Payload (No server request)
-        │
-        └── Cache Miss ❌
-                │
-                ▼
-                Request sent to server.
-
-        Now on the server.
-
-        2. Full Route Cache
-        │
-        ├── Cache Hit ✅
-        │      │
-        │      ▼
-        │   Return HTML + RSC Payload
-        │
-        └── Cache Miss ❌
-                │
-                ▼
-        3. Render the route
-                │
-                ▼
-        4. During rendering:
-            ├── Request Memoization
-            │      (deduplicates identical fetch() calls in this render)
-            │
-            ├── Data Cache
-            │      (checks cached fetch() responses)
-            │
-            └── If Data Cache misses,
-                    fetches from API/Database
-   
-*/
-
-
-/* 
-    1. Router Cache ( client )  :
-
-        The first cache checked is the Router Cache in the browser.
-
-            - It stores the RSC payload of previously visited or prefetched routes.
-            - If the route exists in the Router Cache, Next.js can render the page 
-              without contacting the server.
-            - If it's a cache miss, the browser sends a request to the server.
-
-            Browser
-            │
-            ▼
-            Router Cache
-            │
-            ├── Hit → No server request
-            └── Miss → Request sent to server
-
-
-    2. Full Route Cache (Server) :
-
-        Once the request reaches the server, Next.js checks the Full Route Cache.
-
-            - Next.js stores the rendered HTML and RSC payload for statically rendered routes. (SSG) and ISR.
-            - If the route is found here, Next.js returns the cached page immediately.
-            - No rendering or data fetching occurs.
-
-            Server
-            │
-            ▼
-            Full Route Cache
-            │
-            ├── Hit → Return HTML + RSC Payload
-            └── Miss → Render the route
-
-
-    3. Data Cache (During Rendering) :
-
-        If any fetch() calls on component, it first check the Data Cache.
-
-            - It stores cached fetch() responses across requests.
-            - If a cached response exists, Next.js uses it.
-                Otherwise, it performs the network request and stores the response.
-
-            fetch()
-            │
-            ▼
-            Data Cache
-            │
-            ├── Hit → Return result of fetch()
-            └── Miss → Fetch from API
-
-
-    4. Request Memoization (During Rendering) :
-
-        While rendering the route, React performs Request Memoization.
-
-            - If the same fetch() is called multiple times during a single server render, 
-               only one network request is made.
-            - The result is reused for the remainder of that render.
-            - The memoization is cleared once the request finishes.
-
-            Render Request
-            │
-            ▼
-            fetch("/api/products")
-            fetch("/api/products")
-                    │
-                    ▼
-            Only one network request
-
-*/
-
-// ------------------------------------------------------------
-
-
 //  by default Next.js decides whether the route to be static or dynamic.
 
         export const dynamic = "force-static";
@@ -430,7 +293,110 @@ export default function Home() {
 
 //------------------------------------------------------------
 
-/*. 
+/* 2. Data cache
+
+      next js store fetch data from api request and 
+      re-use that data across multiple incoming request 
+      instead of fetching it again every time.
 
 */
 
+// src/lib/getProducts.js
+export async function getProducts() {
+  const response = await fetch(
+    "https://dummyjson.com/products",
+    {
+      cache: "force-cache",    // cache 
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch products");
+  }
+
+  return response.json();
+}
+
+// how long you want to cache
+const response = await fetch(
+  "https://dummyjson.com/products",
+  {
+    next: {
+      revalidate: 3600,  // cache for an hour.
+    },
+  }
+);
+
+
+// src/app/products/page.js
+import { getProducts } from "@/lib/getProducts";
+
+export default async function ProductsPage() {
+  const data = await getProducts();
+
+  return (
+    <div>
+      <h1>Products</h1>
+
+      {data.products.map((product) => (
+        <div key={product.id}>
+          <h3>{product.title}</h3>
+          <p>${product.price}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+
+/*. Full route cache
+ 
+     During the build process, Next.js prerenders statically rendered routes and 
+     stores their HTML and RSC Payload on the server. 
+
+     For subsequent requests, Next.js reuses the cached output instead of rendering the route again.
+
+*/
+
+// enable cache component in next.config.ts
+const nextConfig = {
+  cacheComponents: true,
+};
+
+module.exports = nextConfig;
+
+
+// src/app/products/page.tsx
+export default async function ProductsPage() {
+
+  "use cache";   // makes page output cachable.
+
+  const response = await fetch(
+    "https://dummyjson.com/products"
+  );
+
+  const data = await response.json();
+
+  return (
+    <main>
+      <h1>Products</h1>
+
+      {data.products.map((product) => (
+        <div key={product.id}>
+          <h3>{product.title}</h3>
+          <p>${product.price}</p>
+        </div>
+      ))}
+    </main>
+  );
+}
+
+
+/*. Router cache
+
+    Next.js stores the RSC Payload of visited or prefetched <Link> route segments in the browser.
+
+    That data is re-used during navigation, and also browser back, forward button
+    instead if fetching from server.
+
+*/
