@@ -50,6 +50,40 @@
 
 */
 
+// ISR: static pages re-generated after specified time without re-building entire application.
+export const revalidate = 60;
+
+export default async function BlogPage() {
+
+  const res = await fetch(
+     "https://api.example.com/blogs", 
+     { next: { revalidate: 60 } }
+  );
+
+  const blogs = await res.json();
+
+  return (
+    <div>
+      {blogs.map(blog => (
+        <p key={blog.id}>{blog.title}</p>
+      ))}
+    </div>
+  );
+}
+/*
+     "In ISR, Next.js generates the page at build time and caches it. 
+      During the revalidation period, users receive the cached page.
+
+      After the period expires, for the next request:
+        next.js display stale (old cached ) data while regenerates page in the background. 
+        Once regeneration succeeds, subsequent requests receive new content."
+
+      This is the stale-while-revalidate behavior of ISR.
+         - after 60sec page set for re-generation, and it takes 3sec to regenarate new content
+         - during 61 to 63 all req got old stale data, on 64sec req we got new content.
+           61sec to 63sec request, will not automatically update new content.
+*/
+
 
 // ------------------------------------------------------------------------------
 
