@@ -65,7 +65,8 @@
         The first cache checked is the Router Cache in the browser.
 
             - It stores the RSC payload of previously visited or prefetched routes.
-            - If the route exists in the Router Cache, Next.js can render the page without contacting the server.
+            - If the route exists in the Router Cache, Next.js can render the page 
+              without contacting the server.
             - If it's a cache miss, the browser sends a request to the server.
 
             Browser
@@ -115,7 +116,8 @@
 
         While rendering the route, React performs Request Memoization.
 
-            - If the same fetch() is called multiple times during a single server render, only one network request is made.
+            - If the same fetch() is called multiple times during a single server render, 
+               only one network request is made.
             - The result is reused for the remainder of that render.
             - The memoization is cleared once the request finishes.
 
@@ -274,7 +276,8 @@ revalidateTag("users");
 
         <Link href="/about">About</Link>
 
-        When the user hovers or the link becomes visible, Next.js fetches the RSC payload and stores it in the router cache. Clicking the link feels instant
+        When the user hovers or the link becomes visible, 
+         Next.js fetches the RSC payload and stores it in the router cache. Clicking the link feels instant
 
     
     4. Layout reuse and loading state(loading.tsx) also cached.
@@ -334,4 +337,100 @@ revalidateTag("users");
 
 // --------------------------------------------------------
 
+
+/*  Caching
+     
+    means storing previously generated or fetched data
+    so, it can be reuse in future reqest.
+
+*/
+
+/*   Different level of caching:
+     
+     1. Request Memoization – Avoiding duplicate fetch requests during a render.
+
+     2. Data Cache – Storing and reusing fetched data.
+
+     3. Full Route Cache – Caching generated HTML and RSC payload.
+
+     4. Router Cache – Storing RSC payloads on the client side.
+
+
+
+     Revalidation – Updating cached data:
+        - Time-based revalidation
+        - revalidatePath()
+        - revalidateTag()
+        - updateTag()
+
+
+*/
+
+/*  1. Request memoization
+
+        when multiple server components make same GET fetch() request and
+        they are rendered on same route( they are children of same page )
+
+        instead of all components make same req multiple time, 
+        next js makes only one req, and share response with all components
+*/
+
+// src/lib/getUser.js
+export async function getUser() {
+  const response = await fetch(
+    "https://jsonplaceholder.typicode.com/users/1"
+  );
+
+  return response.json();
+}
+
+// src/components/UserDetails.js
+import { getUser } from "@/lib/getUser";
+
+export default async function UserDetails() {
+  const user = await getUser();
+
+  return (
+    <div>
+      <h2>User Details</h2>
+      <p>Name: {user.name}</p>
+      <p>Email: {user.email}</p>
+    </div>
+  );
+}
+
+// src/components/UserAddress.js
+import { getUser } from "@/lib/getUser";
+
+export default async function UserAddress() {
+
+  const user = await getUser();
+
+  return (
+    <div>
+      <h2>User Address</h2>
+      <p>City: {user.address.city}</p>
+      <p>Street: {user.address.street}</p>
+    </div>
+  );
+}
+
+// src/app/page.js
+import UserDetails from "@/components/UserDetails";
+import UserAddress from "@/components/UserAddress";
+
+export default function Home() {
+  return (
+    <main>
+      <UserDetails />
+      <UserAddress />
+    </main>
+  );
+}
+
+//------------------------------------------------------------
+
+/*. 
+
+*/
 
