@@ -1,13 +1,12 @@
 /* Rendering
 
-    Rendering is the process of transforming React components (written in JSX) into something the browser can display.
-    Browser does not understand jsx by default, it need to be transformed before browser runs it.
-
-    The tricky part of building performant application is figuring out when and where
-    this transformation should happen.
-
+    Rendering is the process of transforming component code we write into
+    UI that user can see and interact.
     
-    In Next.js, rendering refers to where and when the HTML is generated.
+    Next.js supports different rendering strategies which decide 
+    where and when HTML is generated — on the server or in the browser.
+    
+    **** In Next.js, rendering refers to where and when the HTML is generated
 
 
     ➡ Different Rendering Strategies:
@@ -15,74 +14,160 @@
 
     1.CSR (Client side Rendering):
 
-        CSR means rendering or updating UI in the browser using JavaScript. 
-        React state, event handlers, and client-side data fetching are common examples.
-
-        CSR is useful for interactive dashboards and components that depend on browser APIs. 
-        
-        However, relying entirely on client-side fetching can delay the appearance of meaningful content.
+        - HTML is initially rendered in browser.
+        - JS executed in browser and generate UI.
+        - Data fetching happens from browser.
     
 
     2.SSR (Server Side Rendering):
 
-        SSR means generating HTML on the server in response to a request. 
-        
-        It is useful when the page needs fresh, request-specific data.
+        - HTML is generated on server for each incoming request.
+        - server fetch fresh data before rendering.
+        - generated html send to the browser.
+        - if client component, it is hydrated then.
 
     
     3.SSG (Static Site Generation):
 
-        SSG means generating a page during the build time. 
-        
-        The resulting page can be served efficiently without rebuilding its HTML for every request.
+        - HTML is generated at build time.
+        - generated html can be re-used for multiple request.
+        - suitable for content that do not change frequently like about page, document page
 
-        It is useful for documentation, blogs, and pages with mostly stable content.
-
-        - Flow
+        - Flow:
 
             1. you command,  npm run build / next build
-
-            2. Next.js executes React Component and generate static HTML files and RSC payload.
-                This files stored / deployed on server.
-
+            2. Next.js executes React Components and generate static HTML files and RSC payload.
+               This files stored / deployed on server.
             3. When user request the page server simply serves these pre-generated HTML + RSC payload
 
 
     4.ISR (Incremental Static Regeneration):
 
-        - statically generated pages data become outdated.
+        - static pages data become outdated.
+        - ISR allow previously generated static pages to be updated after deployment
+          without re-building entire application.
+        - It uses re-validation period or on-demand revalidation
 
-        - ISR allow statically generated content to be re-freshed after initial build,
-          either after configured time or throudh on-demand re-validation.
+*/
+
+
+// ------------------------------------------------------------------------------
+
+
+
+/* Drawbacks of  SSR:
+
+      - server renders HTML after data fetching, which increase response time.
+      - client component become interactive, after browser download js and 
+        hydrate component, which takes time as well.
+
+      These issues creates "all-or-nothing" which is pretty inefficient,
+      especially when some part of app slower than other.
+       
+
+      To address this performance drawback, React 18 introduce Streaming technique.
+
+       - SSR:         generate HTML on server
+       - Streaming:   sending generated HTML progressively( as available, not waiting untill all rendering finishesh ) in chunks. 
+       - Suspense:     Suspense is a React feature that allows us to display fallback UI while
+                       a component is waiting for something, such as asynchronous data.
 
 */
 
+/* Streaming
 
-// ------------------------------------------------------
-
-/* Drawbacks of Traditional SSR
-
-SSR (Server-Side Rendering) generates HTML on the server and sent to browser.
-
-1. Higher Server Load
-
-    But server also has other tasks to perform like
-    database queries or API calls 
-    which increase response time; because HTML cannot be sent until all required data is available.
-
-2. Hydration Waits for JavaScript.
-
-    for client component html is pre-rendered on server
-    The browser can display HTML immediately, but the page is not interactive until:
-   - JavaScript is downloaded and executed.
-   - Hydration completes
-
-This introduces : All-or-Nothing Waterfall problem.
-
-   A slow component can delay the entire page because 
-   SSR waits for all components to finish rendering before sending HTML.
+    Streaming is a rendering technique, that progressively delivers server-rendered UI to the browser.
+    we can achieve streaming in next js
+       1. by explicitly writing react <Suspense> component and 
+       2. through loading.tsx file in App router route segment. 
+    
+*/
 
 
-To overcome all this we have React Server Component (RSC) in next.js
+// Suspense
+import { Suspense } from "react";
+
+async function Analytics() {
+  const res = await fetch("https://api.example.com/analytics");
+
+  const data = await res.json();
+
+  return <div>{data.totalSales}</div>;
+}
+
+export default function Dashboard() {
+  return (
+    <div>
+      <h1>Dashboard</h1>
+
+      <Suspense fallback={<p>Loading analytics...</p>}>
+        <Analytics />
+      </Suspense>
+    </div>
+  )
+}
+
+// route segment
+
+/*
+app/
+  dashboard/
+    page.tsx
+    loading.tsx
+*/
+
+// loading.tsx
+export default function Loading() {
+  return <p>Loading dashboard...</p>;
+}
+
+
+// page.tsx
+export default async function Dashboard() {
+  const res = await fetch("https://api.example.com/dashboard");
+
+  const data = await res.json();
+
+  return <h1>{data.title}</h1>;
+}
+
+
+
+/* PPR - partial pre rendering
+
+    PPR is rendering technique in next js, that combine 
+    static rendering and dynamic rendering on same page.
+
+    - static part pre-render at build time
+    - dynamic part rendered on server at request time, and stream into page when ready.
 
 */
+
+import { Suspense } from "react";
+import { cookies } from "next/headers";
+
+
+// dynamic content
+async function UserCart() {
+  const cookieStore = await cookies();
+
+  const userId = cookieStore.get("userId")?.value;
+
+  return <div>Cart for user: {userId}</div>;
+}
+
+
+
+export default function ProductPage() {
+  return (
+    <div>
+      <h1>Product Details</h1>
+
+      <p>Product description goes here.</p>
+
+      <Suspense fallback={<p>Loading cart...</p>}>
+        <UserCart />
+      </Suspense>
+    </div>
+  );
+}
