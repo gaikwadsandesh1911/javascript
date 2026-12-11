@@ -181,15 +181,11 @@ console.log(countWords("  Hello   World  ")); // 2
 // remove all spaces
 
 function removeSpaces(str) {
-  
-    let result = str.split(" ").filter(char => char !== "").join("");
-
-    return result;
+    return str.replaceAll(" ", "");
 }
 
-console.log(removeSpaces("Hello World"));       // HelloWorld
-console.log(removeSpaces("I love JavaScript")); // IloveJavaScript
-
+console.log(removeSpaces("Hello World")); 
+// HelloWorld
 
 //------------------------------------------------------
 
@@ -210,6 +206,7 @@ console.log(removeDuplicates("programming")); // progamin
 
 
 // find first non repeating char
+// whose first index and last index is same
 
 function firstNonRepeating(str) {
   
