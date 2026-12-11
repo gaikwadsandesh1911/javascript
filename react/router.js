@@ -399,9 +399,22 @@ function App() {
 
 //-------------------------------------------------------------
 
+
+/* code spliting
+     
+       code splitting means devide application javascript bundle into smaller chunk
+       so browser doesn't have load entire js bundle at once.
+       js is loaded whenever needed.
+      
+       it improves application initial load time.
+      
+      we implement these technique using react router feature like 
+      lazy loading and suspense component
+
+*/
 /* lazy loading
 
-  Lazy loading is a technique in which a component is loaded only when it is needed, 
+  Lazy loading means component is loaded only when it is needed, 
   rather than loading everything upfront. 
 
   It helps reduce the initial JavaScript bundle size and 
