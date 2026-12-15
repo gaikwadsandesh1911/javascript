@@ -183,24 +183,11 @@ export default async function ProductsPage() {
 // src/app/products/page.tsx
 export default async function ProductsPage() {
 
-  "use cache";   // makes page output cachable.
-
-  const response = await fetch(
-    "https://dummyjson.com/products"
-  );
-
-  const data = await response.json();
-
   return (
     <main>
+
       <h1>Products</h1>
 
-      {data.products.map((product) => (
-        <div key={product.id}>
-          <h3>{product.title}</h3>
-          <p>${product.price}</p>
-        </div>
-      ))}
     </main>
   );
 }
