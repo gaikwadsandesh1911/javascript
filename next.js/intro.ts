@@ -22,6 +22,7 @@
             - server rendered HTML for display initial UI, 
             - RSC payload for React to understand component tree and
             - client components js for hydration and interactivity.
+              server component js not send to browser.
       
        The RSC Payload contains:
             - rendered output of Server Component,
@@ -32,20 +33,27 @@
 /*. Client component
 
     - client component is created using "use client" directive,
-      It is also pre-rendered on server and generate initial HTML,
 
-    - Browser recieves HTML and display UI and download javascript
+    - It is also pre-rendered on server and generate initial HTML,
 
-    - React uses that javascript to hydrate component, 
-      by attaching event handlers to make UI interacive in browser.
+    - Browser recieves HTML and display initial UI.
+
+    - Browser download necessory js bundle for client component sent from server.
+
+    - React runs client component in browser, 
+      attaching event handlers to make UI interacive in browser(hydration)
 
 */
 
 /*. Hydration
 
-    Hydration is a process, in which React initialize component logic and 
-    attach event handlers to existing server- renderd html.
-    hydration make UI interactive in browser.
+    Hydration is a process, in which React runs client component in browser, 
+    attach event handlers to existing server-rendered HTML and 
+    make UI interactive in browser.
+
+    for eg.
+            The server sends a button as HTML. 
+            During hydration, React attaches its click event handler so the button becomes interactive.
 
 */
 
@@ -80,7 +88,7 @@ export default function Home() {
     when client component pre-render on server it generate html with different value for time.
 
     and when browser execute client component again after downloading javascript,
-    it also generate different value for time
+    it also generate different value for time.
 
     React detect hydration mismatch
 */
@@ -111,51 +119,4 @@ export default function Home() {
 
 */
 
-
-// ---------------------------------------------------------
-
-/* Core Features of Next.js
-
-    1. File-Based Routing (App Router)
-            Create routes using folders/files. ( no need of react router )
-
-    2. Server-Side Rendering (SSR)
-            Pages are rendered on the server.
-                Benefits:
-                    Better SEO
-                    Faster first contentful paint (first paint in react is empty screen)
-                
-    3. Static Site Generation (SSG)
-            Some Pages we can generate at build time.
-                Benefits:
-                    Extremely fast, 
-                    great for static side where content is not chaged frequently like blog website.
-
-    4. Incremental Static Regeneration (ISR)
-            Benefits:
-                Updates static pages without re-building the entire app.
-                it Combines speed of SSG with dynamic updates
-
-    5. API Routes / Full-Stack Support
-            We can create backend endpoints inside the same project.
-
-    6. Built-in Optimization
-
-            Image Optimization Using <Image />
-                Benefits:
-                    Lazy loading
-                    Responsive images
-                    Smaller image sizes
-            
-            Font Optimization
-                Automatic font loading optimization
-
-    7. Automatic Code Splitting
-            Only necessary JavaScript is loaded per page.
-                Benefits:   
-                    Faster performance
-                    Reduced bundle size
-*/
-
-// ---------------------------------------------------------
 

@@ -1,12 +1,14 @@
 /* Rendering
 
-    Rendering is the process of transforming component code we write into
-    UI that user can see and interact.
+    Rendering is the process of transforming react component code we write into UI
+    that browser can display and interact with.
     
-    Next.js supports different rendering strategies which decide 
+    In general we have different rendering strategies which decide 
     where and when HTML is generated — on the server or in the browser.
     
-    **** In Next.js, rendering refers to where and when the HTML is generated
+    In Next.js, rendering refers to when HTML is generated.
+    In Next.js server component and client component HTML is also pre-render on server.
+         
 
 
     ➡ Different Rendering Strategies:
@@ -17,14 +19,16 @@
         - HTML is initially rendered in browser.
         - JS executed in browser and generate UI.
         - Data fetching happens from browser.
+        - eg. React application
+        
     
 
     2.SSR (Server Side Rendering):
 
         - HTML is generated on server for each incoming request.
-        - server fetch fresh data before rendering.
+        - server fetch fresh data from db or api before rendering.
         - generated html send to the browser.
-        - if client component, it is hydrated then.
+        - if client component, its js send to client, it is then hydrated.
 
     
     3.SSG (Static Site Generation):
@@ -52,13 +56,14 @@
 
 // ISR: static pages re-generated after specified time without re-building entire application.
 
-export const revalidate = 60;
 
 export default async function BlogPage() {
 
   const res = await fetch(
      "https://api.example.com/blogs", 
-     { next: { revalidate: 60 } }
+     { next: 
+      { revalidate: 60 } 
+    }
   );
 
   const blogs = await res.json();
@@ -93,7 +98,7 @@ export default async function BlogPage() {
 /* Drawbacks of  SSR:
 
       - server renders HTML after data fetching, which increase response time.
-      - client component become interactive, after browser download js and 
+      - client component become interactive, only after browser download js and 
         hydrate component, which takes time as well.
 
       These issues creates "all-or-nothing" which is pretty inefficient,
@@ -102,182 +107,165 @@ export default async function BlogPage() {
 
       To address this performance drawback, React 18 introduce Streaming technique.
 
-       - SSR:          generate HTML on server
-       - Streaming:   sending generated HTML progressively( as available, not waiting untill all rendering finishesh ) in chunks. 
-       - Suspense:     Suspense is a React feature that allows us to display fallback UI while
-                       a component is waiting for something, such as asynchronous data.
-
 */
-
-/* Streaming
-
-    Streaming is a rendering technique, that progressively delivers server-rendered UI to the browser.
-    we can achieve streaming in next js
-       1. by explicitly writing react <Suspense> component and 
-       2. through loading.tsx file in App router route segment. 
-    
-*/
-
-
-// Suspense
-import { Suspense } from "react";
-
-async function Analytics() {
-  const res = await fetch("https://api.example.com/analytics");
-
-  const data = await res.json();
-
-  return <div>{data.totalSales}</div>;
-}
-
-export default function Dashboard() {
-  return (
-    <div>
-      <h1>Dashboard</h1>
-
-      <Suspense fallback={<p>Loading analytics...</p>}>
-        <Analytics />
-      </Suspense>
-    </div>
-  )
-}
-
-// route segment
-
-/*
-app/
-  dashboard/
-    page.tsx
-    loading.tsx
-*/
-
-// loading.tsx
-export default function Loading() {
-  return <p>Loading dashboard...</p>;
-}
-
-
-// page.tsx
-export default async function Dashboard() {
-  const res = await fetch("https://api.example.com/dashboard");
-
-  const data = await res.json();
-
-  return <h1>{data.title}</h1>;
-}
-
-
-
-/* PPR - partial pre rendering
-
-    PPR is rendering technique which combine static rendering and dynamic rendering on same page.
-
-    - static part pre-render at build time
-    - dynamic part rendered on server at request time, and stream into page when ready.
-
-*/
-
-import { Suspense } from "react";
-import { cookies } from "next/headers";
-
-
-// dynamic content
-async function UserCart() {
-  const cookieStore = await cookies();
-
-  const userId = cookieStore.get("userId")?.value;
-
-  return <div>Cart for user: {userId}</div>;
-}
-
-
-
-export default function ProductPage() {
-  return (
-    <div>
-      <h1>Product Details</h1>
-
-      <p>Product description goes here.</p>
-
-      <Suspense fallback={<p>Loading cart...</p>}>
-        <UserCart />
-      </Suspense>
-    </div>
-  );
-}
 
 
 /*. server rendering techniques
 
      1. static rendering:
 
-           - pages generated at build time, its default in app router without any additional support.
+        - is rendering technique, where pages are pre-rendered during build time ( npm run build )
+        
+        - during build time Next generates:
+            - HTML
+            - RSC payload and
+            - JS bundle required for client component
+        These are stored in .next directory as static files, and serve without
+        rendering page again on every request.
 
-            During static rendering Next generates following at build time:
-                - HTML
-                - RSC payload and
-                - JS bundle required for client component
-            These are stored in .next directory as static files,
-
-            1. Direct route visit: ( means visit route by directly type url in browser or refresh page )
-                     which triggers full page request to server.
-                - Next serve pre-generated HTML
-                - browser display page, hydrate client component using their JS
-
-            2. Client side navigation: ( means visit route by <Link> component.
-                - <Link> component prefetch RSC payload, as Link component appears in viewport.
-                - It uses RSC payload to update UI without performing full page reload.
-                - Required js for component is loaded and hydrate client component.
-
-           - in production server, we build application by command ' npm run build ' and
-             deploy it, no on-the-fly changes after deployment
-                - npm run build.  
-                - npm run start.
-
-           - in development server ( npm run dev ) focus on development, 
-             we need to see our changes immediately without re-building app every time.
-                - so, in production, pages pre-rendered once during build.
-                - in development, pages pre-rendered on every request.
-          
-
+            
      2. dynamic rendering:
 
-            - pages are generated on server for every incoming request.
-            - Next js auto switch to dynamic rendering for entire route, if it detect 
-                 dynamic function or dynamic api, such as:
-                  - cookies(), headers(), connections(), draftMode(), searchParams props, after()
-          
+        - its rendering technique, where Components are rendered on the server at request time 
+          instead of being pre-rendered at build time.
 
-     3. streaming
+        - Next js auto switch to dynamic rendering for entire route, if it detect 
+              dynamic function or dynamic api, such as:
+              - cookies(), headers(), connections(), draftMode(), searchParams props, after()
+      
+
+    3. PPR - partial pre rendering
+
+          PPR is rendering technique which combine static rendering and dynamic rendering on same route.
+          
+          - static part pre-render at build time and serve from cache
+          - dynamic part rendered on server at request time, and 
+            stream into page when ready.
+
+
+    streaming:
+
+        - streaming allow server sends to rendered UI to the browser in smaller chunks
+          as they become ready, instead of waiting for the entire page to finish rendering.
+          
+        - It uses React Suspense component to show fallback UI for components that is loading.
+
+          eg. suppose our dashboard page has three components:
+              - Navbar, User Profile, Recent Orders.
+
+              _ Navbar is static, User Profile uses dynamic function cookies() and 
+                Recent Orders require DB queries.
+
+              _ without streaming browser waits for entire page to finish rendering.
+              
+              _ with streamig, Navbar component sent first, 
+                User Profile can dispaly its data when ready and Recent Orders can dispaly its data when ready.
+
+
 
 */
 
-// cookies()
+//--------------------------------------------------------
+
+/* 
+
+app/
+  dashboard/
+    layout.tsx
+    page.tsx
+    Navbar.tsx
+    UserProfile.tsx
+    RecentOrders.tsx
+
+*/
+
+// layout.tsx
+import Navbar from "./Navbar";
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <>
+      <Navbar />
+      {children}
+    </>
+  );
+}
+
+
+// page.tsx
+import { Suspense } from "react";
+import UserProfile from "./UserProfile";
+import RecentOrders from "./RecentOrders";
+
+export default function DashboardPage() {
+  return (
+    <div>
+      <h1>Dashboard</h1>
+
+      <Suspense fallback={<p>Loading profile...</p>}>
+        <UserProfile />
+      </Suspense>
+
+      <Suspense fallback={<p>Loading orders...</p>}>
+        <RecentOrders />
+      </Suspense>
+    </div>
+  );
+}
+
+//  Navbar.tsx
+import Link from "next/link";
+
+export default function Navbar() {
+  return (
+    <nav className="flex items-center justify-between border-b p-4">
+      <Link href="/dashboard" className="text-xl font-bold">
+        My Dashboard
+      </Link>
+
+      <div className="flex gap-6">
+        <Link href="/dashboard">Home</Link>
+        <Link href="/dashboard/orders">Orders</Link>
+        <Link href="/dashboard/settings">Settings</Link>
+      </div>
+    </nav>
+  );
+}
+
+// UserProfile.tsx
 import { cookies } from "next/headers";
 
-export default async function Profile() {
+export default async function UserProfile() {
   const cookieStore = await cookies();
 
-  const token = cookieStore.get("token");
+  const token = cookieStore.get("token")?.value;
 
-  return <h1>My Profile</h1>;
+  const user = await getUser(token);
+
+  return <h2>Welcome {user.name}</h2>;
 }
 
-// headers()
-import { headers } from "next/headers";
 
-export default async function Page() {
-  const headersList = await headers();
+// RecentOrders.tsx
+export default async function RecentOrders() {
+  const orders = await getOrdersFromDB();
 
-  const userAgent = headersList.get("user-agent");
+  return (
+    <div>
+      <h2>Recent Orders</h2>
 
-  return <h1>{userAgent}</h1>;
+      {orders.map((order) => (
+        <p key={order.id}>{order.name}</p>
+      ))}
+    </div>
+  );
 }
 
-// dynamic rendering
-const response = await fetch(url, {
-  cache: "no-store"
-});
+// ---------------------------------------------------------
 
 
 /* prefetching..

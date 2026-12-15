@@ -219,7 +219,7 @@ export default async function ProductsPage() {
 
 // fetch function caching mechanism.
 
-// 1. first req fetch data from api. and  store resoonse in data cache.
+// 1. first req fetch data from api. and  store response in data cache.
  const response = await fetch(
   "https://api.example.com/products",
   {
@@ -227,7 +227,7 @@ export default async function ProductsPage() {
   }
 );
 
-// 2.
+// 2. no cache
 const response = await fetch(
   "https://api.example.com/products",
   {
@@ -235,7 +235,7 @@ const response = await fetch(
   }
 );
 
-// 3. 
+// 3. time based cache
 const response = await fetch(
   "https://api.example.com/products",
   {
@@ -255,14 +255,14 @@ const response = await fetch(
        'use cache' directive tells Next.js to cache the result of a function, component, or page 
         so that it can reuse the result, instead of executing it again for every request.
         
-        with use cache wc caches databse query result.
+        with "use cache" directive we can caches databse query result as well.
       
         You can use it at three levels:
-           - Function level – Cache the result of a function.
-           - Component level – Cache the rendered output of a component.
-           - page level. -  cache entire page output
+           - Function level:    Cache the result of a function.
+           - Component level:   Cache the rendered output of a component.
+           - Page level:        Cache entire page output.
            
-        - File level – Cache all exported functions and components in a file.
+        - File level:           Cache all exported functions and components in a file.
 */
 
 
