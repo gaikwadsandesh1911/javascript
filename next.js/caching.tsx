@@ -37,13 +37,6 @@ const nextConfig: NextConfig = {
 
 export default nextConfig;
 
-/*
-     by enabaling cache component we can use
-       - "use cache"     directive to cache components and function
-       - cacheLife()     to control cache duration
-       - cacheTag().     to associate cache tags
-*/
-
 //-----------------------------------------------------------------------------
 
 /*  1. Request memoization
@@ -171,7 +164,7 @@ export default async function ProductsPage() {
 }
 
 
-/*. Full route cache
+/*. 3. Full route cache
  
      During the build process, Next.js prerenders statically rendered routes and 
      stores their HTML and RSC Payload on the server. 
@@ -193,7 +186,7 @@ export default async function ProductsPage() {
 }
 
 
-/*. Router cache
+/*. 4. Router cache
 
     Next.js stores the RSC Payload of visited or prefetched <Link> route segments in the browser.
 
@@ -239,17 +232,25 @@ const response = await fetch(
 
 /* " use cache"
       
-       'use cache' directive tells Next.js to cache the result of a function, component, or page 
-        so that it can reuse the result, instead of executing it again for every request.
-        
-        with "use cache" directive we can caches databse query result as well.
+       'use cache' directive cache the result of a function, rendered output of component, or entire page itself.
+        so we can reuse the result, instead of executing it again for every request.
       
         You can use it at three levels:
            - Function level:    Cache the result of a function.
            - Component level:   Cache the rendered output of a component.
            - Page level:        Cache entire page output.
+
+     
+        - cacheLife()     controls how long cache data remain fresh.
+
+        - cacheTag().     Assigns a tag, to cached data, 
+                          so we can revalidate related cache entries using updateTag() or revalidateTag()
+                          when we mutate data.
+
+        - revalidatePath("/products")    invalidate cached content associated with a specific route path.
+                                         other route using same data not automatically invalidate
+                            
            
-        - File level:           Cache all exported functions and components in a file.
 */
 
 
@@ -265,6 +266,8 @@ export async function getProducts() {
   "use cache";   // function level caching
    
   cacheLife("hours");   // cache for hours
+  
+  cacheTag("products");
 
   await connectDB();
 
@@ -297,8 +300,12 @@ export default async function ProductsPage() {
 
 
 // 2. component level caching
+
+// components/ProductList.tsx
 async function ProductList() {
   "use cache";
+  
+  cacheLife("hours")
 
   const products = await getProductsFromDB();
 
@@ -310,6 +317,8 @@ async function ProductList() {
     </div>
   );
 }
+
+
 
 // 3. page level caching.
 
@@ -336,35 +345,8 @@ export default async function ProductsPage() {
 
 //-----------------------------------------------
 
-/*.  invalidate cache data using  cacheTag() and updateTag()
+/*.  
 
-    when new data added, updateTag() method invalidate tag and fetch fresh data
+     
 */
 
-import { cacheTag } from "next/cache";
-
-export async function getProducts() {
-
-  "use cache";
-
-  cacheTag("products");
-
-  await connectDB();
-
-  return Product.find().lean();
-}
-
-// action.ts 
-"use server";
-
-import { updateTag } from "next/cache";
-
-export async function addProduct(formData: FormData) {
-  await connectDB();
-
-  await Product.create({
-    name: formData.get("name"),
-  });
-
-  updateTag("products");
-}
