@@ -7,21 +7,18 @@
 
 /*   Different level of caching:
      
-     1. Request Memoization – Avoiding duplicate fetch requests during a render.
-
-     2. Data Cache – Storing and reusing fetched data.
-
-     3. Full Route Cache – Caching generated HTML and RSC payload.
-
-     4. Router Cache – Storing RSC payloads on the client side.
-
+     1. Request Memoization 
+     2. Data Cache
+     3. Full Route Cache
+     4. Router Cache
 
 
      Revalidation – Updating cached data:
-        - Time-based revalidation
-        - revalidatePath()
-        - revalidateTag()
-        - updateTag()
+
+      - Time-based revalidation
+      - revalidatePath()
+      - revalidateTag()
+      - updateTag()
 
 
 */
@@ -51,9 +48,7 @@ export default nextConfig;
 // src/lib/getUser.js
 export async function getUser() {
 
-  const response = await fetch(
-    "https://jsonplaceholder.typicode.com/users/1"
-  );
+  const response = await fetch("https://jsonplaceholder.typicode.com/users/1");
 
   return response.json();
 }
@@ -107,56 +102,58 @@ export default function Home() {
 
 /* 2. Data cache
 
-      next js store fetched data from api request and 
-      also cache db query with "use cache" directive
+      next js store fetched data from api request and datbse query
+      with "use cache" directive
       
       next js re-use that data across multiple incoming request 
       instead of fetching it again every time.
 
 */
 
-// src/lib/getProducts.js
-export async function getProducts() {
-  const response = await fetch(
-    "https://dummyjson.com/products",
-    {
-      cache: "force-cache",    // cache 
-    }
-  );
+// lib/data.ts
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch products");
-  }
+// caching fetch() data
+import { cacheLife } from "next/cache";
+
+export async function getUsers() {
+  "use cache";
+
+  cacheLife("hours");
+
+  const response = await fetch("https://api.example.com/users");
 
   return response.json();
 }
 
-// how long you want to cache
-const response = await fetch(
-  "https://dummyjson.com/products",
-  {
-    next: {
-      revalidate: 3600,  // cache for an hour.
-    },
-  }
-);
+// caching db queries
+import { cacheLife } from "next/cache";
+import User from "@/models/User";
 
+export async function getUsers() {
+  "use cache";
 
-// src/app/products/page.js
-import { getProducts } from "@/lib/getProducts";
+  cacheLife("hours");
 
-export default async function ProductsPage() {
+  const users = await User.find().lean();
 
-  const data = await getProducts();
+  return users;
+}
+      
+// src/app/users/page.js
+import { getUsers} from "@/lib/getUsers";
+
+export default async function UsersPage() {
+
+  const data = await getUsers();
 
   return (
     <div>
-      <h1>Products</h1>
+      <h1>Users</h1>
 
-      {data.products.map((product) => (
-        <div key={product.id}>
-          <h3>{product.title}</h3>
-          <p>${product.price}</p>
+      {data.users.map((user) => (
+        <div key={user.id}>
+          <h3>{user.name}</h3>
+          <p>{user.email}</p>
         </div>
       ))}
     </div>
@@ -188,10 +185,10 @@ export default async function ProductsPage() {
 
 /*. 4. Router cache
 
-    Next.js stores the RSC Payload of visited or prefetched <Link> route segments in the browser.
+    Next.js stores the RSC Payload of visited or prefetched route<Link>, in the browser.
 
-    That data is re-used during navigation, and also browser back, forward button
-    instead of fetching from server.
+    That data is re-used during client side navigation, and also browser back, forward button
+    instead of fetching from server every time.
 
 */
 
@@ -346,7 +343,14 @@ export default async function ProductsPage() {
 //-----------------------------------------------
 
 /*.  
+      1. updateTag()
+         Immediately expires tagged cache entries.
+         It is useful when the user should see their own changes immediately.
 
+      2. revalidateTag()
+         It marks tagged cache entries as stale.
+         Next time the data is requested, stale data can be served while fresh data is generated in the background.
+         It is Useful for product catalogs and blog posts
      
 */
 
