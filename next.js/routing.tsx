@@ -68,6 +68,77 @@
 
 // --------------------------------------
 
+
+/* params and searchParams
+
+  - params and searchParams both are available as a prop,
+    in page.tsx file of Server Component,
+    
+  - params is used to access dynamic value from dynamic route.
+
+  - searchParams is used to access query parameters from the URL.
+    It is commonly used for filtering, sorting, pagination, searching.
+
+  
+  In client component we use:
+    - useParams()           to access dynamic value
+    - useSearchParams       to access and set query parameter
+
+*/
+
+/* 
+    src/
+    └── app/
+          └── products/
+              └── [category]/
+                    └── page.tsx
+
+    
+    /products/electronics?page=1&limit=10&sort=price&order=asc
+
+*/
+
+type Props = {
+
+  params: Promise<{
+    category: string;
+  }>;
+
+  searchParams: Promise<{
+    page?: string;
+    limit?: string;
+    sort?: string;
+    order?: string;
+  }>;
+  
+};
+
+export default async function ProductsPage({
+  params,
+  searchParams,
+}: Props) {
+
+  // Dynamic route parameter
+  const { category } = await params;
+
+  // URL query parameters
+  const { page} = await searchParams;
+
+  // Pagination calculation
+  
+
+  return (
+    <div>
+      <h1>Category: {category}</h1>
+      <p>Page: {page}</p>
+    </div>
+  );
+}
+
+
+// -------------------------------------------------
+
+
 /* Dynamic route:
 
     - allow us to create one route that handles multiple URL values.
@@ -211,6 +282,8 @@ export default function ProductPage() {
 
 // -----------------------------------------------
 
+
+
 /* Catch-all Route and Optional Catch-all Route.
 
   - When the number of dynamic URL segments is not fixed, 
@@ -221,15 +294,17 @@ export default function ProductPage() {
 
   1. Catch-all Route ([...slug])
 
-    - it is created by using single square brackets, with three dots followed by the parameter name inside bracket.
+    - it is created by using single square brackets, 
+      with three dots followed by the parameter name inside bracket.
 
-    - It matches one or more URL segments, but does not match the parent route.
+    - It must matches one or more URL segments, but does not match the parent route.
       on parent url Next.js returns 404(Not Found) error.
 
 
   2. Optional Catch-all Route ([[...slug]])
 
-    - it is created by using double square brackets, with three dots followed by the parameter name inside brackets.
+    - it is created by using double square brackets, 
+      with three dots followed by the parameter name inside brackets.
 
     - It matches zero or more URL segments, including the parent route.
     
@@ -319,164 +394,8 @@ async function Details({ params }: Props) {
 }
 
 
-
 // -----------------------------------------------------------------------------------
 
-
-/* params and searchParams
-
-  - params and searchParams both are available in page.tsx file of Server Component,
-    as a prop.
-
-  - params is used to access dynamic value from URL.
-
-  - searchParams is used to access query parameters from the URL.
-    It is commonly used for filtering, sorting, pagination, searching.
-
-  
-  In client component we use:
-    - useParams()           to access dynamic value
-    - useSearchParams       to access and set query parameter
-
-*/
-
-/* 
-    src/
-    └── app/
-          └── products/
-              └── [category]/
-                    └── page.tsx
-
-    
-    /products/electronics?page=1&limit=10&sort=price&order=asc
-
-*/
-
-
-type Props = {
-
-  params: Promise<{
-    category: string;
-  }>;
-
-  searchParams: Promise<{
-    page?: string;
-    limit?: string;
-    sort?: string;
-    order?: string;
-  }>;
-  
-};
-
-export default async function ProductsPage({
-  params,
-  searchParams,
-}: Props) {
-
-  // Dynamic route parameter
-  const { category } = await params;
-
-  // URL query parameters
-  const { page} = await searchParams;
-
-  // Pagination calculation
-  
-
-  return (
-    <div>
-      <h1>Category: {category}</h1>
-      <p>Page: {page}</p>
-    </div>
-  );
-}
-
-
-// -------------------------------------------------
-
-/*  layout.tsx
-
-    It is used to define a shared UI that is common across multiple pages.
-    
-    it preserve state and remain mounted during navigation between routes, that share the layout.
-
-    we have one root layout in app/layout.tsx that must define <html> and <body>
-
-app/
-├── layout.tsx
-└── dashboard/
-    ├── layout.tsx
-    ├── profile/page.tsx
-    └── settings/page.tsx
-
-*/
-
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <aside>Sidebar</aside>
-      {children}
-    </div>
-  );
-}
-
-/*  layout.tsx vs template.tsx
-
-   layout.tsx	                        template.tsx
-
-Persists across navigation	      Re-mounts on every navigation
-
-Preserves state	                  Resets state
-
-Better performance	              Useful when you need fresh state
-
-
-*/
-
-// app/dashboard/template.tsx
-
-// by default template.tsx  is also server component, to use client side feature make it client component.
-
-("use client");
-
-import { motion } from "framer-motion";
-
-export default function Template({ children }: { children: React.ReactNode }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-
-/*  If we have both  layout.tsx and template.tsx
-    then the rending order will be,
-
-    <Layout>
-      <Template>
-        <ProfilePage />
-      </Template>
-    </Layout>
-
-
-    // most useCase of template.jsx is 
-
-      1. if we want to show animation on route change
-      2. if we dont want to persist state when route  change
-
-
-    
-*/
-
-// -----------------------------------------------
 
 
 /* error.tsx
@@ -684,64 +603,167 @@ const pathName = usePathname(); // detect url
 
 // ------------------------------------------------------
 
+/*  layout.tsx
 
-
-/* Parallel Routes
-
-  we can render multiple independent UI sections simultaneously inside the same layout. 
-  Each section is called a slot.
-
-  this is useful in scenario where different section of the page load at varryin speed and 
-  encounter unique errors.
-
-  app/
-  dashboard/
-    layout.tsx
-    page.tsx
-    @team/
-      page.tsx
-      loading.tsx
-    @analytics/
-      page.tsx
-      loading.tsx
-
+    - To define a shared UI, 
+      The UI that is common across multiple pages. layout.tsx file is used.
     
-  @team and @analytics are slots. 
-  The @ folder name is not part of the URL.
+    - Inside app directory [ app/layout.tsx ] we have layout.tsx file which is called Root Layout.
+      Root Layout is mandatory and must contain <html> and <body> tags
 
-  Next.js automatically injects each slot as a prop in layout.tsx file.
+    - we can create nested layout by adding layout.tsx file in route folders.
+      nested layout do not have html and body tag
+      such as inside dashboard folder we have layout.tsx
 
-  They are useful for:
+    - Next.js automatically inject children prop in layout.tsx,
+      which represents pages or other nested layout.
 
-      Dashboards (sidebar + analytics + notifications)
-      Modal overlays
-      Split-screen interfaces
-      Independent loading/error states
-      Different pages updating without affecting each other
+    - layout preserve state and remain mounted during navigation between routes, that share the layout.
+    
+
+app/
+├── layout.tsx              // root layout.
+└── dashboard/
+    ├── layout.tsx          // nested layout.
+    ├── profile/page.tsx
+    └── settings/page.tsx
 
 */
 
-export default function DashboardLayout({
+//    app/layout.tsx
+export default function RootLayout({
   children,
-  team,
-  analytics,
 }: {
   children: React.ReactNode;
-  team: React.ReactNode;
-  analytics: React.ReactNode;
 }) {
   return (
-    <>
-      <header>Dashboard Header</header>
-
-       <main>{children}</main>    {/* children belongs to  =>   app/dashboard/page.tsx */}
-
-      <section>{team}</section>
-
-      <section>{analytics}</section>
-    </>
+    <html lang="en">
+      <body>
+        <header>Website Header</header>
+        {children}
+      </body>
+    </html>
   );
 }
+
+//    app/dashboard/layout.tsx
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <aside>Sidebar</aside>
+      {children}
+    </div>
+  );
+}
+
+/*  layout.tsx vs template.tsx
+
+   layout.tsx	                        template.tsx
+
+Persists across navigation	      Re-mounts on every navigation
+
+Preserves state	                  Resets state
+
+Better performance	              Useful when you need fresh state
+
+
+*/
+
+// app/dashboard/template.tsx
+
+// by default template.tsx  is also server component, to use client side feature make it client component.
+
+("use client");
+
+import { motion } from "framer-motion";
+
+export default function Template({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+
+/*  If we have both  layout.tsx and template.tsx
+    then the rending order will be,
+
+    <Layout>
+      <Template>
+        <ProfilePage />
+      </Template>
+    </Layout>
+
+
+    // most useCase of template.jsx is 
+
+      1. if we want to show animation on route change
+      2. if we dont want to persist state when route  change
+
+*/
+
+/*  Multiple root layout
+
+    - It allow us to create separate root layout for each section of an application.
+      They are useful when different sections of an application have completely different UI structures.
+
+    - to create multiple root layout we use Route Group (folderName) and 
+      remove main [ app/layout.tsx ] file.
+
+    - Each root layout has its own <html> and <body> tags and 
+      does not share a common root layout with the others.
+
+
+app/
+│
+├── (website)/
+│   ├── layout.tsx       // Root Layout 1
+│   ├── page.tsx         // URL: /
+│   │
+│   ├── about/
+│   │   └── page.tsx     // URL: /about
+│   │
+│   └── contact/
+│       └── page.tsx     // URL: /contact
+│
+│
+└── (admin)/
+    ├── layout.tsx       // Root Layout 2
+    └── admin/
+        ├── page.tsx     // URL: /admin
+        │
+        └── users/
+            └── page.tsx // URL: /admin/users
+
+
+  Navigating between different root layouts causes a full page load.
+
+*/
+
+// -----------------------------------------------
+
+/* Parallel Routes
+
+  - Parallel Routes allow us to render multiple pages simultaneously within the same layout.
+
+  - We use the @folderName convention to create parallel route slots.
+    and @folderName is not inclueded int the URL
+
+  - each slot can have its own page.tsx, loading, error, not-found, layout and
+    default.tsx file
+  
+  - Next.js automatically injects each slot as a prop in layout.tsx file.
+
+*/
 
 // ---------------------------------------------------------------------
 
