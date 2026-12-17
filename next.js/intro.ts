@@ -3,22 +3,24 @@
 
     Next.js is a React framework used to build full-stack web applications.
     
-    React help us to build UI, 
-    while Next.js provides additional features on top of react such as:
+    - React mainly focus on building UI,
+
+    - while Next.js provides additional features on top of react such as:
        file-based routing, server side rendering, static side generation, 
        server components, api handling and built in optimization.
 /*
 
 /*. React server component ( RSC )
 
-    - by default every component is server component in next.js App router.
+    - by default every component is server component in next.js App router,
+      until we explicitly mark as client component using "use client" directive.
 
     - Server Component executed on server and can directly access databases, 
-      handle api, and can use other server side resources
+      handle api, and can use other server side resources like cookies and headers.
 
     - server component can also render child component as its children and send props.
 
-    - next.js sends: 
+    - next.js sends followings to the browser
             - server rendered HTML for display initial UI, 
             - RSC payload for React to understand component tree and
             - client components js for hydration and interactivity.

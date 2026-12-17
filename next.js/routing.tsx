@@ -1,35 +1,58 @@
-/*  Routing (App router)
+/*  Routing (App router);
 
-      App Router is next.js routing system, based in app directory.
-      It uses file-based routing, where folders  inside the app directory automatically become routes,
-      but
-      file name inside folder must be page.tsx or page.jsx
 
-      it also uses other files such as layout.tsx, loading.tsx, error.tsx to define pages and UI behaviour.
+    - In next.js App Router, we use app directory to define application routes.
+    - It uses file-based routing. which means:
+      folder represents URL and spicial files define UI and behaviour of that route.
+
+        - page.tsx              represent UI of route.
+        - layout.tsx            defines shared UI for routes. It preserve state and does not render during navigations.
+        - template.tsx          simillar to layout. It reset state and render during navigations.
+        - loading.tsx           display fallback UI while route segment loading.
+        - error.tsx             handles runtime errors in route segment using Error Boundry. must be client component.
+        - global-error.tsx      handle error at root layout level and replaces root layout when rendered.
+        - not-found.tsx         displays custom UI when resource or route not found. notFound()
+        - default.tsx           provieds fallback UI for unmatched parallel route slot(@folder_name) during full page reload.
+        - route.ts              define api endpoints using HTTP methods.
+
+        - proxy.ts              handle request level logic like request interception, redirect, rewrite.
+
+        - global.css            global appliction style.
+        - favicon.ico           Applicatioin favicon.
+        - icon.png              Application icon.
+
+        - robots.ts	            Generates the robots.txt file for search engine crawling rules.
+        - sitemap.ts	          Generates the sitemap for search engines.
+        - manifest.ts	          Defines the web app manifest for PWA-related metadata.
+        - opengraph-image.tsx	  Generates Open Graph images for social sharing.
+      
 
       app/
       ├─ page.tsx
       ├─ about/
       │   └─ page.tsx
 
-
-      /  
-      /about
+      urls:     /,  /about
 
 
-      app/
-      ├─ page.tsx
-      ├─ components/
-      │   └─ Navbar.tsx
+      - not-found.tsx           →     can be define at root-level to handle 404 UI globally or 
+                                      for perticular route segment as well.
 
+        Even without a root level not-found.tsx, Next.js has a default not-found response. 
+        You create not-found.tsx when you want a custom 404 UI.
 
-      /components
-          can not become route. it has no page.tsx
+      - Error in app/page.tsx   →     caught by app/error.tsx.
+      - Error in app/error.tsx  →     caught by global-error.tsx.
+      - Error in app/layout.tsx →     caught by global-error.tsx.
+
+      - <Link>                  →     for client-side navigation
+
 */
 
 // --------------------------------------
 
-/*  Nested route
+/* Nested route
+    means route inside another route.
 
     app/
     └─ dashboard/
@@ -45,42 +68,71 @@
 
 // --------------------------------------
 
-/* Dynamic route 
+/* Dynamic route:
 
-        created using [] square bracket folder. 
-        It allow url segment to represent variable value. 
-        
-        app/products/[id]/page.tsx
+    - allow us to create one route that handles multiple URL values.
+    - It is created using [] square bracket folder and 
+      write parameter name inside it. 
+           
+    app/products/[id]/page.tsx
 
-        app/
-        └─ products/
-            ├─ page.tsx
-            └─ [id]/
-                └─ page.tsx
+      app/
+      └─ products/
+          ├─ page.tsx
+          └─ [id]/
+              └─ page.tsx
 
-        /products
+      /products
 
-        /products/1
-        /products/2
-        /products/3
+      /products/1
+      /products/2
 
 */
 
-export default async function ProductDetails({
+
+// app/products/[id]/page.tsx
+
+import { Suspense } from "react";
+
+async function ProductDetails({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
 
-  return <div>{id}</div>;
+  return (
+    <div>
+      <h2>Product Details</h2>
+      <p>Product ID: {id}</p>
+      <p>Product Name: iPhone 17</p>
+    </div>
+  );
 }
+
+
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <div>
+      <h1>Product Page</h1>
+
+      <Suspense fallback={<p>Loading..</p>}>
+        <ProductDetails params={params} />
+      </Suspense>
+    </div>
+  );
+}
+
 
 // -----------------------------------------
 
-/* nested dynamic
+/* nested dynamic:
 
-  We can have, multiple named dynamic routes combined together at different level.
+    - allow us to create multiple dynamic URL segment within nested route structure.
 
   app/products/[category]/[id]/page.tsx
 
@@ -96,7 +148,6 @@ app/
 
             /products/electronics
             /products/books
-            /products/clothing
 
 
           [category]/[id]/page.tsx
@@ -106,35 +157,88 @@ app/
 
 */
 
-// app/products/[category]/page.tsx
+import { Suspense } from "react";
 
 type Props = {
   params: Promise<{
     category: string;
+    id: string;
   }>;
 };
 
-export default async function CategoryPage({ params }: Props) {
-  const { category } = await params;
+// child component
+async function ProductDetails({ params }: Props) {
 
-  return <div>Category: {category}</div>;
+  const { category, id } = await params;
+
+  return (
+    <div>
+      <h2>Product Details</h2>
+      <p>Category: {category}</p>
+      <p>Product ID: {id}</p>
+    </div>
+  );
 }
+
+export default function Page({ params }: Props) {
+  return (
+    <div>
+      <h1>Products</h1>
+
+      <Suspense fallback={<p>Loading ...</p>}>
+        <ProductDetails params={params} />
+      </Suspense>
+    </div>
+  );
+}
+// --------------------------
+
+// to access both dynamic value in .. [id]/page.tsx
+type Props = {
+  params: Promise<{
+    category: string;
+    id: string
+  }>;
+};
+
+// to access dynamic values in client component we use useparams() hook
+"use client";
+
+import { useParams } from "next/navigation";
+
+export default function ProductPage() {
+
+  const { category, id } = useParams<{ category: string, id: string }>();
+
+  return <h1>Product ID: {id}</h1>;
+}
+
 
 // -----------------------------------------------
 
 /* Catch-all Route and Optional Catch-all Route.
 
-    We use catch-all and optional catch-all routes when the number of dynamic URL segments is not fixed.
-    So, Instead of creating many nested folders, we create one route that handles multiple URL patterns.
+  - When the number of dynamic URL segments is not fixed, 
+    we use catch-all and optional catch-all route segments.
 
-      - We use a catch-all route [...slug] 
-          - it must matches at least one or more path segment after route folder.
+  - They capture the remaining URL segments and 
+    return them as an array of strings.
 
-      - We use an optional catch-all route [[...slug]]
-          - it matches zero or more path segment after route folder.
+  1. Catch-all Route ([...slug])
 
+    - it is created by using single square brackets, with three dots followed by the parameter name inside bracket.
+
+    - It matches one or more URL segments, but does not match the parent route.
+      on parent url Next.js returns 404(Not Found) error.
+
+
+  2. Optional Catch-all Route ([[...slug]])
+
+    - it is created by using double square brackets, with three dots followed by the parameter name inside brackets.
+
+    - It matches zero or more URL segments, including the parent route.
     
-
+    
     1.  Catch-all Route  ([...slug])
 
       Folder Structure
@@ -154,25 +258,8 @@ export default async function CategoryPage({ params }: Props) {
         ❌ /docs
 
 
-      Instead of creating:
-
-        docs/
-        ├── react/
-        │   ├── page.tsx
-        │   └── hooks/
-        │       └── page.tsx
-
-        - one catch-all route can handle all of them.
-        - does not handle parent route...  /docs
-          will result in 404 Not Found which rendes not-found.tsx 
-
-
-        /docs               no match => error
-        /docs/react         ["react"]
-        /docs/react/hooks   ["react", "hooks"]
-
-
-    2.  Optional Catch-all Route      ([[...slug]])
+    
+    2.  Optional Catch-all Route  ([[...slug]])
 
         Folder:
 
@@ -190,66 +277,51 @@ export default async function CategoryPage({ params }: Props) {
           - It handle parent route(/docs) as well.
 
 
-        /docs               undefined
-        /docs/react         ["react"]
-        /docs/react/hooks   ["react", "hooks"]
-
-
 */ 
 
 //  app/docs/[[...slug]]/page.tsx
 
+import Link from "next/link";
+import { Suspense } from "react";
+
 type Props = {
-  params: Promise<{
-    slug?: string[];
-  }>;
+  params: Promise<{ slug?: string[] }>;
 };
 
-export default async function Features({ params }: Props) {
-  
+// child component
+async function Details({ params }: Props) {
+
   const { slug } = await params;
 
-  //   console.log("slug", slug);
-
-  if (slug?.length === 1) {
+  //      /docs/hello
+  if (slug?.length == 1) {
     return (
-      <div>
-        <p>
-          hooks are special function in react which allow us to manage state and
-          other features without using class components
-        </p>
-        <Link href="/docs/hooks/usestate">usestate</Link>
-      </div>
+      <>
+        <h1>Hello World!</h1>
+        <Link href="/docs">docs</Link>
+      </>
     );
   }
 
-  if (slug?.length === 2) {
-    return (
-      <div>
-        useState() is react hook which is used to create and manage state in
-        functional component.
-      </div>
-    );
-  }
+  //  parent route.   /docs
   return (
-    <div>
-      <h2>Capture all segments.</h2>
-      <div className="flex gap-4">
-        <Link href="/docs/hooks">hooks</Link>
-      </div>
-    </div>
+    <>
+      <Link href="/docs/hello">docs/hello</Link>
+    </>
   );
 }
 
-// one route handles everything.
 
-/* Easy way to remember
-
-    - [...slug] = 1 or more segments required.
-
-    - [[...slug]] = 0 or more segments allowed.
-
-*/
+export default async function Docs({ params }: Props) {
+  return (
+    <div>
+      <h1>Capture segment.</h1>
+      <Suspense>
+        <Details params={params} />
+      </Suspense>
+    </div>
+  );
+}
 
 // -----------------------------------------------------------------------------------
 
