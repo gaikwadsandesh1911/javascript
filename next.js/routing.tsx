@@ -772,7 +772,7 @@ complex-dashboard/
 ├── @analytics/
 │   ├── page.tsx
 │   ├── default.tsx
-│   ├── layout.tsx
+│   ├── layout.tsx        // define links of overview and revenue
 │   ├── overview/
 │   │   └── page.tsx
 │   └── revenue/
@@ -852,12 +852,37 @@ complex-dashboard/
   
 */
 
+import React from "react";
+
+export default function ComplexDashboardLayout({
+  children,
+  analytics,
+  notifications,
+}: {
+  children: React.ReactNode;
+  analytics: React.ReactNode;
+  notifications: React.ReactNode;
+}) {
+  return (
+    <div>
+      <main>{children}</main>
+      <div className="grid grid-cols-2 gap-1">
+        <section>{analytics}</section>
+        <section>{notifications}</section>
+      </div>
+    </div>
+  );
+}
+
+
 // ---------------------------------------------------------------------
 
 /* Intercepting Routes
 
-  intercept means stop or catch something.
-  while it is on its way to its destination.
+  [ 
+      intercept means stop or catch something.
+      while it is on its way to its destination.
+  ]
 
   Intercepting Routes allow us to intercept navigation to perticular route and 
   display its content within current layout, typically as a modal,
@@ -865,11 +890,11 @@ complex-dashboard/
 
   for eg.
   - we have product listing page like.             /products
-  - each product has its own deatils page like    /products/iphone-15/details
-  - when we click on /iphone-15, we intercept navigation to products/phone-15/details and
+  - each product has its own deatils page like    /products/iphone-15/
+  - when we click on /iphone-15, we intercept navigation to products/phone-15/ and
     display its content in  /products layout as a modal.
-  - If the user directly visits /products/iphone-15/details or refreshes the page, 
-    Next.js displays the full product details page instead.
+  - If the user directly visits /products/iphone-15/ or refreshes the page, 
+    Next.js displays the full product details page.
 
   They are commonly used with Parallel Routes to implement modal experiences, 
   such as photo previews, product details, or login dialogs. 
@@ -877,24 +902,72 @@ complex-dashboard/
   During soft navigation, the destination can be displayed inside a modal. 
   During hard navigation, the actual route page is rendered.
    
-  Js uses special folder names to determine which route to intercept.
+  we create an Intercepting Route using special folder naming conventions such as 
+  (.)folderName, (..)f, (...)f.
 
   (.) Intercept a route at the same level
-  (..) Intercept a route one level above
-  (..)(..) Intercept a route two levels above
-  (...) Intercept a route from the root app directory
+  (..) one level above
+  (..)(..) two levels above
+  (...) from root app directory
 
 
 app/
 ├── layout.tsx
 ├── products/
 │   ├── page.tsx
-│   ├── [id]/
+│   ├── layout.tsx
+│   ├── [id]/              // full page, will show on hard reload
 │   │   └── page.tsx
-│   └── @modal/
+│   └── @modal/           // parallel route
 │       ├── default.tsx
-│       └── (.)[id]/
+│       └── (.)[id]/      // intercept route
 │           └── page.tsx
 
+// this is an eg. of parallal intercept route
 
 */
+
+//      app/products/layout.tsx
+export default function ProductsLayout({
+  children,
+  modal,
+}: {
+  children: React.ReactNode;
+  modal: React.ReactNode;
+}) {
+  return (
+    <>
+      {children}
+      {modal}
+    </>
+  );
+}
+
+
+// app/products/@modal/(.)[id]/page.tsx
+"use client";
+
+import { useRouter } from "next/navigation";
+
+export default function ProductModal({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const router = useRouter();
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
+      <div className="bg-white p-8 rounded-lg">
+        <h1>Product Details Modal</h1>
+
+        <p>Product details will appear here.</p>
+
+        <button onClick={() => router.back()}>
+          Close
+        </button>
+      </div>
+    </div>
+  );
+}
+
