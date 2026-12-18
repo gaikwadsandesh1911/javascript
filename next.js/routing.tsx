@@ -756,39 +756,138 @@ app/
   - Parallel Routes allow us to render multiple pages simultaneously within the same layout.
 
   - We use the @folderName convention to create parallel route slots.
-    and @folderName is not inclueded int the URL
+    and @folderName is not inclueded in the URL
+    
+  - Next.js automatically injects each slot as a prop in layout.tsx file.
 
   - each slot can have its own page.tsx, loading, error, not-found, layout and
     default.tsx file
-  
-  - Next.js automatically injects each slot as a prop in layout.tsx file.
 
+
+complex-dashboard/
+├── layout.tsx
+├── page.tsx
+├── default.tsx
+│
+├── @analytics/
+│   ├── page.tsx
+│   ├── default.tsx
+│   ├── layout.tsx
+│   ├── overview/
+│   │   └── page.tsx
+│   └── revenue/
+│       └── page.tsx
+│
+└── @notifications/
+    ├── page.tsx
+    └── default.tsx
+
+- Inside the complex-dashboard route, we have two named parallel route slots:
+    - @analytics
+    - @notifications
+  However, Next.js also considers children (injected into layout.tsx) an implicit Parallel Route slot.
+
+- Now, @analytics contains nested routes such as overview and revenue, 
+  but @notifications does not have corresponding nested routes.
+
+    Since parallel route slots are independent, but their route matching must be compatible, 
+    we need fallback handling for unmatched slots.
+
+
+  Why do we need default.tsx?
+
+    - We need default.tsx in @notifications because 
+      it has no matching nested routes for overview and revenue.
+
+    - We also need default.tsx inside complex-dashboard because 
+      children is itself an implicit parallel route slot.
+
+
+  What happens when we visit /complex-dashboard/revenue?
+
+    - Next.js attempts to resolve the URL across all three slots.
+
+        Slot	                    Matching route
+
+      1. children	              No matching revenue/page.tsx
+
+      2. @analytics	            Has revenue/page.tsx
+
+      3. @notifications	        No matching revenue/page.tsx
+
+    Next.js uses the corresponding fallback files:
+
+    - complex-dashboard/default.tsx handles children.
+
+    - @notifications/default.tsx handles notifications.
+
+    - The analytics slot renders revenue/page.tsx.
+
+
+  default.tsx is particularly important during hard navigation (such as refreshing the browser), 
+  when Next.js cannot recover the active state of an unmatched slot.
+
+  During soft navigation, Next.js can preserve the previously active UI of unmatched slots.
+
+  
+  Interview-ready conclusion:
+
+  Parallel Routes allow multiple independent sections to render within a shared layout. 
+  However, when one slot contains additional routes, we must account for unmatched sibling slots. 
+  
+  The implicit children slot also needs fallback handling, 
+  which is why we may need a root-level default.tsx.
+
+
+  An unmatched slot occurs when a parallel route slot 
+  does not have a page matching the current URL.
+
+  During soft navigation, Next.js can preserve the previously active UI of that slot. 
+  
+  During hard navigation, it uses default.tsx because 
+  the previous active state cannot be recovered from the URL.
+
+  active state simply means the content that is currently 
+  being displayed inside a particular parallel route slot.
+  
 */
 
 // ---------------------------------------------------------------------
 
 /* Intercepting Routes
 
-    Intercepting Routes allow you to display a route inside the current page layout 
-    without navigating to its full-page view. 
+  intercept means stop or catch something.
+  while it is on its way to its destination.
 
-   They are commonly used with Parallel Routes to implement modals, 
-   such as photo previews, product details, or login dialogs. 
+  Intercepting Routes allow us to intercept navigation to perticular route and 
+  display its content within current layout, typically as a modal,
+  instead of displaying it as a full page.
 
-   When the user navigates through the application, the content can appear in a modal, 
-   while direct navigation or refreshing the URL displays the full page.”
+  for eg.
+  - we have product listing page like.             /products
+  - each product has its own deatils page like    /products/iphone-15/details
+  - when we click on /iphone-15, we intercept navigation to products/phone-15/details and
+    display its content in  /products layout as a modal.
+  - If the user directly visits /products/iphone-15/details or refreshes the page, 
+    Next.js displays the full product details page instead.
 
-  Next.js uses special folder names to determine which route to intercept.
+  They are commonly used with Parallel Routes to implement modal experiences, 
+  such as photo previews, product details, or login dialogs. 
 
-    (.) Intercept a route at the same level
-    (..) Intercept a route one level above
-    (..)(..) Intercept a route two levels above
-    (...) Intercept a route from the root app directory
+  During soft navigation, the destination can be displayed inside a modal. 
+  During hard navigation, the actual route page is rendered.
+   
+  Js uses special folder names to determine which route to intercept.
+
+  (.) Intercept a route at the same level
+  (..) Intercept a route one level above
+  (..)(..) Intercept a route two levels above
+  (...) Intercept a route from the root app directory
 
 
 app/
 ├── layout.tsx
-├── photos/
+├── products/
 │   ├── page.tsx
 │   ├── [id]/
 │   │   └── page.tsx
@@ -797,14 +896,5 @@ app/
 │       └── (.)[id]/
 │           └── page.tsx
 
-
-The @modal folder is a Parallel Route slot, while (.)[id] is an Intercepting Route.
-
-File                             Purpose
-
-photos/page.tsx                  Displays the photo gallery
-photos/[id]/page.tsx             Displays a photo as a full page
-photos/@modal/default.tsx        Provides a fallback when the modal slot has no matching content
-photos/@modal/(.)[id]/page.tsx   Intercepts the photo route and displays it in a modal
 
 */
