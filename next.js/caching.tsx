@@ -49,8 +49,9 @@ export default nextConfig;
 export async function getUser() {
 
   const response = await fetch("https://jsonplaceholder.typicode.com/users/1");
+   const data = await response.json();
+   return data;
 
-  return response.json();
 }
 
 // src/components/UserDetails.js
@@ -350,7 +351,6 @@ export default async function ProductsPage() {
       2. revalidateTag()
          It marks tagged cache entries as stale.
          Next time the data is requested, stale data can be served while fresh data is generated in the background.
-         It is Useful for product catalogs and blog posts
      
 */
 
