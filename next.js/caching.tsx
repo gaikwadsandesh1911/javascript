@@ -38,76 +38,38 @@ export default nextConfig;
 
 /*  1. Request memoization
 
-        when multiple server components make same GET fetch() request and
-        they are rendered on same route( they are children of same page )
+        If the same fetch() request is made multiple times 
+        during single server render,
 
-        instead of all components make same req multiple time, 
-        next js makes only one req, and share response with all components
+        Next.js reuses the result of first request,
+        instead of making the same request again.
 */
 
-// src/lib/getUser.js
-export async function getUser() {
-
-  const response = await fetch("https://jsonplaceholder.typicode.com/users/1");
-   const data = await response.json();
-   return data;
-
+async function getUser() {
+  const response = await fetch("https://api.example.com/user");
+  return response.json();
 }
 
-// src/components/UserDetails.js
-import { getUser } from "@/lib/getUser";
+export default async function Page() {
+  const user1 = await getUser();
+  const user2 = await getUser();
 
-export default async function UserDetails() {
-
-  const user = await getUser();
-
-  return (
-    <div>
-      <h2>User Details</h2>
-      <p>Name: {user.name}</p>
-      <p>Email: {user.email}</p>
-    </div>
-  );
+  return <h1>{user1.name}</h1>;
 }
 
-// src/components/UserAddress.js
-import { getUser } from "@/lib/getUser";
-
-export default async function UserAddress() {
-
-  const user = await getUser();
-
-  return (
-    <div>
-      <h2>User Address</h2>
-      <p>City: {user.address.city}</p>
-      <p>Street: {user.address.street}</p>
-    </div>
-  );
-}
-
-// src/app/page.js
-import UserDetails from "@/components/UserDetails";
-import UserAddress from "@/components/UserAddress";
-
-export default function Home() {
-  return (
-    <main>
-      <UserDetails />
-      <UserAddress />
-    </main>
-  );
-}
+// here only one fetch() request is made
 
 //------------------------------------------------------------
 
 /* 2. Data cache
 
-      next js store fetched data from api request and datbse query
-      with "use cache" directive
+      Next.js that stores the results of data-fetching operations, such as 
+      API requests and database queries, and 
       
-      next js re-use that data across multiple incoming request 
-      instead of fetching it again every time.
+      reuses the cached data across multiple incoming requests 
+      instead of executing the same operation every time.
+
+      - use cache" directive can be used to cache the result of a function across multiple requests.
 
 */
 
@@ -164,10 +126,12 @@ export default async function UsersPage() {
 
 /*. 3. Full route cache
  
-     During the build process, Next.js prerenders statically rendered routes and 
-     stores their HTML and RSC Payload on the server. 
+     During the build process [ npm run build ], 
+     Next.js stores rendered output [ HTML + RSC Payload ] of
+     statically rendered route, on sever.
 
-     For subsequent requests, Next.js reuses the cached output instead of rendering the route again.
+     For next subsequent requests, Next.js reuses that stoted output 
+     instead of rendering the route again.
 
 */
 
@@ -230,26 +194,37 @@ const response = await fetch(
 
 /* " use cache"
       
-       'use cache' directive cache the result of a function, rendered output of component, or entire page itself.
-        so we can reuse the result, instead of executing it again for every request.
-      
-        You can use it at three levels:
+       'use cache' directive cache the result of a function, rendered output of component, and 
+       renderd output of entire page itself.
+        
+        we can use it at three levels:
            - Function level:    Cache the result of a function.
            - Component level:   Cache the rendered output of a component.
-           - Page level:        Cache entire page output.
+           - Page level:        Cache rendered output of page.
 
      
         - cacheLife()     controls how long cache data remain fresh.
 
-        - cacheTag().     Assigns a tag, to cached data, 
-                          so we can revalidate related cache entries using updateTag() or revalidateTag()
-                          when we mutate data.
+        - cacheTag("tagName").     Assigns a tag, to cached data, 
+                          so we can revalidate related cache entries, 
+                          using updateTag() or revalidateTag(), when we mutate data.
+
+        - updateTag("tagName")
+          Immediately expires tagged cache entries.
+          It is useful when the user should see their own changes immediately.
+
+        - revalidateTag("tagName")
+          It marks tagged cache entries as stale.
+          Next time the data is requested, stale data can be served while fresh data is generated in the background.
+     
 
         - revalidatePath("/products")    invalidate cached content associated with a specific route path.
-                                         other route using same data not automatically invalidate
+                                         if other route using same data not automatically invalidate
+
+                        
+*/
                             
            
-*/
 
 
 // 1. function level caching
@@ -343,14 +318,5 @@ export default async function ProductsPage() {
 
 //-----------------------------------------------
 
-/*.  
-      1. updateTag()
-         Immediately expires tagged cache entries.
-         It is useful when the user should see their own changes immediately.
 
-      2. revalidateTag()
-         It marks tagged cache entries as stale.
-         Next time the data is requested, stale data can be served while fresh data is generated in the background.
-     
-*/
 

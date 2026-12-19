@@ -87,6 +87,7 @@ export async function GET(): Promise<Response> {
      request.url                Request URL
      request.method             HTTP method
      request.headers            Request headers
+     request.headers.get("")    access val
      request.json()             Parse JSON body
      request.text()             Read text body
      request.formData()         Read form data
@@ -100,7 +101,7 @@ export async function GET(): Promise<Response> {
 
 */
 
-// requset specific url
+// requset specific url   used for query string.
 export async function GET(
   request: Request
 ): Promise<Response> {
@@ -143,15 +144,17 @@ export async function GET(
 
 
 /*
-     // additional methods on web Response api
-     
-      NextResponse.json()              Return JSON response
-      NextResponse.redirect()          Redirect to another URL
-      NextResponse.rewrite()           Rewrite request destination
-      NextResponse.next()              Continue request processing in Proxy
+    Response.json()
 
-      response.cookies.set()           Set a cookie
-      response.cookies.delete()        Delete a cookie
+    // additional methods on web Response api
+    
+    NextResponse.json()              Return JSON response
+    NextResponse.redirect()          Redirect to another URL
+    NextResponse.rewrite()           Rewrite request destination
+    NextResponse.next()              Continue request processing in Proxy
+
+    response.cookies.set()           Set a cookie
+    response.cookies.delete()        Delete a cookie
 
 */
 
@@ -191,7 +194,7 @@ export async function GET(
 }
 
 
-// NextResponse.redirect().     -  internally redirect to another route, without changing in url
+// NextResponse.rewrite().     -  internally redirect to another route, without changing in url
 import { NextRequest, NextResponse } from "next/server";
 
 export function proxy(request: NextRequest) {
