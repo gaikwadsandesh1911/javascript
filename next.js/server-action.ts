@@ -9,15 +9,15 @@
     - in server component, server action connected to form on action attribute,
       when we submit form, server action receives formdata as argument.
 
-    - in client component, we mostly use useActionState hook()
+    - in client component, we mostly use useActionState hook() to manage state
 */
 
-
-'use server';
+// just to work on server side
 
 import User from '@/models/User';
 
 export async function createUser(formData) {
+  'use server';
   const name = formData.get('name');
   const email = formData.get('email');
 
@@ -26,9 +26,6 @@ export async function createUser(formData) {
     email,
   });
 
-  return {
-    success: true,
-  };
 }
 
 
@@ -61,6 +58,19 @@ export default function UsersPage() {
 
 //-------------------------------------
 
+// To work on client side with state management
+
+export async function createUser(prevState, formData){
+  "use server"
+  //....
+}
+
+// page.tsx
+export  default async function UserPage() {
+  return(<UserForm/>)
+}
+
+// UserForm.tsx
 'use client';
 
 import { useActionState } from 'react';
@@ -93,12 +103,14 @@ export default function UserForm() {
 
 //------------------------------------------------
 
-// update 
-'use server';
+// update server action
+
 
 import User from '@/models/User';
 
 export async function updateUser(id, prevState, formData) {
+  
+  'use server';
 
   const name = formData.get('name');
   const email = formData.get('email');
@@ -115,41 +127,9 @@ export async function updateUser(id, prevState, formData) {
   };
 }
 
-// client component
-'use client';
-
-import { useActionState } from 'react';
-import { updateUser } from '@/actions/user';
-
-const initialState = {
-  success: false,
-  message: '',
-};
-
-export default function UserForm({ user }) {
-
-  const updateUserWithId = updateUser.bind(null, user._id);
-// if we have to send additional data to server action, we use bind() method.
-
-  const [state, formAction, isPending] = useActionState(updateUserWithId, initialState);
-
-  return (
-    <form action={formAction}>
-      <input name="name" defaultValue={user.name} />
-
-      <input name="email" defaultValue={user.email} />
-
-      <button disabled={isPending}>
-        {isPending ? 'Updating...' : 'Update'}
-      </button>
-
-      <p>{state.message}</p>
-    </form>
-  );
-}
-
 
 // app/users/[id]/page.jsx
+
 import User from '@/models/User';
 import { connectDB } from '@/lib/db';
 import UserForm from './UserForm';
@@ -175,3 +155,93 @@ export default async function Page({ params }) {
     />
   );
 }
+
+
+// UserForm.tsx
+'use client';
+
+import { useActionState } from 'react';
+import { updateUser } from '@/actions/user';
+
+const initialState = {
+  success: false,
+  message: '',
+};
+
+export default function UserForm({ user }) {
+
+  // if we have to send additional data to server action, we use bind() method.
+  const updateUserWithId = updateUser.bind(null, user._id);
+
+  const [state, formAction, isPending] = useActionState(updateUserWithId, initialState);
+
+  return (
+    <form action={formAction}>
+
+      <input name="name" defaultValue={user.name} />
+
+      <input name="email" defaultValue={user.email} />
+
+      <button disabled={isPending}>
+        {isPending ? 'Updating...' : 'Update'}
+      </button>
+
+      <p>{state.message}</p>
+    </form>
+  );
+}
+
+
+// ------------------------------------------------------------
+
+/* Form component:
+
+    - It enhance standard HTML form by providing client-side navigation and 
+      automatic prefetching of route assigned on action attribute.
+      <Form action="/products"> </Form>
+
+    - When we assign a route to the action attribute,
+      the form data is automatically appended to the destination URL as query parameter.
+      
+      for eg.  When the user enters laptop in input  box and submits, 
+      Next.js navigates to:      /products?query=laptop
+
+      We can access these parameters in the destination page through the searchParams prop and
+      use them to implement features like product searching, filtering, and sorting.
+
+    - we can also pass Server action on action attribute to perform operations like
+      create, update or delete records in database.
+
+*/
+
+import Form from "next/form";
+
+export default function SearchForm() {
+    return (
+        <Form action="/products">
+            <input
+                type="text"
+                name="query"        // important
+                placeholder="Search products"
+            />
+
+            <button type="submit">Search</button>
+        </Form>
+    );
+}
+
+// When the user enters laptop and submits, 
+// Next.js navigates to:      /products?query=laptop
+
+// products/page.tsx
+export default async function ProductsPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ query?: string }>;
+}) {
+    const { query } = await searchParams;
+    // perform db operations
+
+    return <h1>hello</h1>;
+}
+
