@@ -54,7 +54,7 @@
 
 */
 
-// ISR: static pages re-generated after specified time without re-building entire application.
+// ISR: static pages re-generated after specified time, without re-building entire application.
 
 
 export default async function BlogPage() {

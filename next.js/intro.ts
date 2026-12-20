@@ -10,72 +10,99 @@
        server components, api handling and built in optimization.
 /*
 
-/*. React server component ( RSC )
+/* React server component ( RSC )
 
-    - by default every component is server component in next.js App router,
-      until we explicitly mark as client component using "use client" directive.
+    - By default every component is server component in next.js App router,
+      until we explicitly mark it as client component using "use client" directive.
 
     - Server Component executed on server and can directly access databases, 
-      handle api, and can use other server side resources like cookies and headers.
+      and use other server side resources like cookies and headers.
 
-    - server component can also render child component as its children and send props.
+    - Server component can also render child component as its children and send props.
 
-    - next.js sends followings to the browser
-            - server rendered HTML for display initial UI, 
-            - RSC payload for React to understand component tree and
-            - client components js for hydration and interactivity.
-              server component js not send to browser.
+    - Next.js sends followings three things to the browser:
+        1.  Server rendered HTML
+        2.  RSC payload:
+        3.  Client components js
+
       
-       The RSC Payload contains:
-            - rendered output of Server Component,
-            - references to Client Components, and the props passed to them
-    
+    RSC Payload contains:
+        1.  Rendered output of Server Components.
+        2.  Info needed to reconcile component tree on  the client.
+        3.  Reference to client component and props passed to client component.
+
 */
 
 /*. Client component
 
     - client component is created using "use client" directive,
+      at top of the file.
 
-    - It is also pre-rendered on server and generate initial HTML,
+    - client-component also pre-rendered on server and generate intial HTML.
 
-    - Browser recieves HTML and display initial UI.
+    - The server sends the generated HTML along with the necessary JavaScript references to the client.
 
-    - Browser download necessory js bundle for client component sent from server.
+    - The browser receives the HTML and displays the UI, 
+      allowing users to see the initial content quickly.
 
-    - React runs client component in browser, 
-      attaching event handlers to make UI interacive in browser(hydration)
+    - Meanwhile, the browser downloads and executes the required JavaScript.
 
+    - React hydrates the Client Component by attaching event handlers and 
+      making the UI interactive."
 */
 
 /*. Hydration
 
-    Hydration is a process, in which React runs client component in browser, 
-    attach event handlers to existing server-rendered HTML and 
-    make UI interactive in browser.
+    Hydration is the process in which:
+    React runs the Client Component's JavaScript in the browser, 
+    attaches event handlers to the existing server-rendered HTML, and 
+    makes the UI interactive without re-creating the entire HTML.
 
     for eg.
-            The server sends a button as HTML. 
-            During hydration, React attaches its click event handler so the button becomes interactive.
+          The server sends a button as HTML. 
+          During hydration, React attaches its click event handler so the button becomes interactive.
 
 */
 
 /* hydration mismatch or hydration error
 
-   as we know, client component also pre-render on server and generate HTML.
-   after downloading javascript, React execute client component again in browser.
+  A hydration mismatch occurs:
 
-   React expect, initial client side rendered output to match with existing server rendered HTML.
+  when the HTML generated during server-side pre-rendering 
+  does not match with 
+  Initial HTML generated when React renders the Client Component in the browser.
 
-   if they dont match, React detect mismatch during hydration.
+  To prevent them, we should ensure that both renders produce the same initial output."
 
-   - causes of hydration mismatch:
-        1. use timing function without useEffect.
-        2. access browser api without directly without useEffect.
-        3. invalid HTML nesting, div tag inside p.
+  -------
+
+  As we know, client component also pre-render on server and generate HTML.
+   
+  After downloading the JavaScript, 
+  React executes the Client Component in the browser and starts the hydration process.
+   
+  During hydration, 
+  React expects the initial browser-rendered output to match the existing server-rendered HTML.
+  
+  If they don't match, React detects a mismatch and may throw a hydration error.
+
+  - Causes of hydration mismatch:
+
+    1.  Using timing functions directly during rendering.
+        for eg. Date.now() or new Date() can return different values on the server and browser.
+
+    2.  Accessing browser APIs directly during rendering.
+        for example, accessing window, localStorage, or document 
+        because these APIs are not available on the server
+
+    3.  Invalid HTML nesting.
+        for example, placing a <div> element inside a <p> element.
    
 
 */
 
+
+// hydration error
 "use client";
 
 export default function Home() {
@@ -86,14 +113,6 @@ export default function Home() {
   );
 }
 
-/*
-    when client component pre-render on server it generate html with different value for time.
-
-    and when browser execute client component again after downloading javascript,
-    it also generate different value for time.
-
-    React detect hydration mismatch
-*/
 
 // solution to hydration mismatch
 "use client";
