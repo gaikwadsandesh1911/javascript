@@ -12,12 +12,12 @@
         - template.tsx          simillar to layout. It reset state and render during navigations.
         - loading.tsx           display fallback UI while route segment content is loading. It uses React Suspense Boundry.
         - error.tsx             handles runtime errors in route segment using Error Boundry. must be client component.
-        - global-error.tsx      handle error thrown by root layout. It replaces root layout so must have <html> and <body> tag.
+        - global-error.tsx      handle error at root layout kevel. It replaces root layout so must have <html> and <body> tag.
         - not-found.tsx         displays custom UI when resource or route not found. we trigger it using notFound().
         - default.tsx           provide fallback UI for unmatched parallel route slot(@folder_name) during full page reload.
         - route.ts              define api endpoints using HTTP methods.
 
-        - proxy.ts              like middleware. handle request level logic like request interception, redirect, rewrite.
+        - proxy.ts              intercept request in betn before reach to destination and modify it like redirect, auth check.
 
         - global.css            global appliction style.
         - favicon.ico           Applicatioin favicon.
@@ -278,8 +278,9 @@ export default function ProductPage() {
 
 /* Catch-all Route and Optional Catch-all Route.
 
-  - When the number of dynamic URL segments is not fixed, 
-    we use catch-all or optional catch-all route segments.
+  - When the number of dynamic URL segments is not fixed,
+    then, instead of creating multiple nested dynamic url
+    we create catch-all or optional catch-all route segments.
 
   - They capture the remaining URL segments(means url that come after fixed or parent route) and 
     return them as an array of strings.
@@ -468,29 +469,34 @@ if (!user) {
 
 */
 
-// runtime error example
-export default async function ProductsPage() {
-  const response = await fetch(
-    "https://api.example.com/products"
-  );
+// services/user.ts
+export async function getUser(id: string) {
+  const res = await fetch(`https://api.example.com/users/${id}`);
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch products");
-    // error.tsx will run
+  if (res.status === 404) return null;
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch user");
   }
 
-  const products = await response.json();
-
-  return (
-    <div>
-      <h1>Products</h1>
-
-      {products.map((product: { id: number; name: string }) => (
-        <p key={product.id}>{product.name}</p>
-      ))}
-    </div>
-  );
+  return res.json();
 }
+
+
+// app/users/[id]/page.tsx
+import { notFound } from "next/navigation";
+import { getUser } from "@/services/user";
+
+export default async function UserPage({ params }) {
+  const { id } = await params;
+  const user = await getUser(id);
+
+  if (!user) notFound();
+
+  return <h1>{user.name}</h1>;
+}
+
+
 
 // user/error.tsx
 ("use client");
@@ -625,8 +631,7 @@ const pathName = usePathname(); // detect url
 
 /*  layout.tsx
 
-    - To define a shared UI, 
-      The UI that is common across multiple pages. layout.tsx file is used.
+    - Used to define common UI, that is shred across multiple pages.
     
     - Inside app directory [ app/layout.tsx ] we have layout.tsx file which is called Root Layout.
       Root Layout is mandatory and must contain <html> and <body> tags
@@ -693,9 +698,11 @@ Better performance	              Useful when you need fresh state
 
 */
 
+
 // app/dashboard/template.tsx
 
 // by default template.tsx  is also server component, to use client side feature make it client component.
+
 
 ("use client");
 
@@ -792,7 +799,7 @@ complex-dashboard/
 ├── @analytics/
 │   ├── page.tsx
 │   ├── default.tsx
-│   ├── layout.tsx        // define links of overview and revenue
+│   ├── layout.tsx      
 │   ├── overview/
 │   │   └── page.tsx
 │   └── revenue/
