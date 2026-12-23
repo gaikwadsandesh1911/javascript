@@ -19,7 +19,7 @@
         - HTML is initially rendered in browser.
         - JS executed in browser and generate UI.
         - Data fetching happens from browser.
-        - eg. React application
+        - eg. Typical React application
         
     
 
@@ -114,7 +114,7 @@ export default async function BlogPage() {
 
      1. static rendering:
 
-        - is rendering technique, where pages are pre-rendered during build time ( npm run build )
+        - where pages are pre-rendered during build time ( npm run build )
         
         - during build time Next generates:
             - HTML
@@ -126,8 +126,7 @@ export default async function BlogPage() {
             
      2. dynamic rendering:
 
-        - its rendering technique, where Components are rendered on the server at request time 
-          instead of being pre-rendered at build time.
+        - where Components are rendered on the server at each request time.
 
         - Next js auto switch to dynamic rendering for entire route, if it detect 
               dynamic function or dynamic api, such as:
@@ -136,7 +135,7 @@ export default async function BlogPage() {
 
     3. PPR - partial pre rendering
 
-          PPR is rendering technique which combine static rendering and dynamic rendering on same route.
+        - which combine static rendering and dynamic rendering together on same route.
           
           - static part pre-render at build time and serve from cache
           - dynamic part rendered on server at request time, and 
@@ -145,10 +144,10 @@ export default async function BlogPage() {
 
     streaming:
 
-        - streaming allow server sends to rendered UI to the browser in smaller chunks
+        - streaming allow server, sends rendered UI to the browser in smaller chunks
           as they become ready, instead of waiting for the entire page to finish rendering.
           
-        - It uses React Suspense component to show fallback UI for components that is loading.
+        - It uses React Suspense Boundry to show fallback UI for components that is loading.
 
           eg. suppose our dashboard page has three components:
               - Navbar, User Profile, Recent Orders.
@@ -270,10 +269,9 @@ export default async function RecentOrders() {
 
 /* prefetching..
 
-     means loading resources of route before user navigate to it, 
-     which makes navigation faster.
+     - means loading resources of route before user navigate to it, 
 
-     prefetching happens automatically as Link component appears in viewport.
+      - prefetching happens automatically in next.js as Link component appears in viewport.
      
 */
 
