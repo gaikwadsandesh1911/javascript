@@ -1,21 +1,23 @@
 /*  Routing (App router);
 
 
-    - In next.js App Router, we use app directory to define application routes.
-    - It uses file-based routing. which means:
-      folder represents URL and spicial files define UI and behaviour of that route.
+    - Next.js uses file based routing.
 
-        - page.tsx              represent UI of route.
+    - app directory is used to define application routes.
+      where folder inside app directory represents URL and
+      spicial files define UI and behaviour of that route.
+
+        - page.tsx              define UI of the route.
         - layout.tsx            defines shared UI for routes. It preserve state and does not render during navigations.
         - template.tsx          simillar to layout. It reset state and render during navigations.
-        - loading.tsx           display fallback UI while route segment loading.
+        - loading.tsx           display fallback UI while route segment content is loading. It uses React Suspense Boundry.
         - error.tsx             handles runtime errors in route segment using Error Boundry. must be client component.
-        - global-error.tsx      handle error at root layout level and replaces root layout when rendered.
-        - not-found.tsx         displays custom UI when resource or route not found. notFound()
-        - default.tsx           provieds fallback UI for unmatched parallel route slot(@folder_name) during full page reload.
+        - global-error.tsx      handle error thrown by root layout. It replaces root layout so must have <html> and <body> tag.
+        - not-found.tsx         displays custom UI when resource or route not found. we trigger it using notFound().
+        - default.tsx           provide fallback UI for unmatched parallel route slot(@folder_name) during full page reload.
         - route.ts              define api endpoints using HTTP methods.
 
-        - proxy.ts              handle request level logic like request interception, redirect, rewrite.
+        - proxy.ts              like middleware. handle request level logic like request interception, redirect, rewrite.
 
         - global.css            global appliction style.
         - favicon.ico           Applicatioin favicon.
@@ -35,16 +37,6 @@
       urls:     /,  /about
 
 
-      - not-found.tsx           →     can be define at root-level to handle 404 UI globally or 
-                                      for perticular route segment as well.
-
-        Even without a root level not-found.tsx, Next.js has a default not-found response. 
-        You create not-found.tsx when you want a custom 404 UI.
-
-      - Error in app/page.tsx   →     caught by app/error.tsx.
-      - Error in app/error.tsx  →     caught by global-error.tsx.
-      - Error in app/layout.tsx →     caught by global-error.tsx.
-
       - <Link>                  →     for client-side navigation
 
 */
@@ -52,7 +44,8 @@
 // --------------------------------------
 
 /* Nested route
-    means route inside another route.
+
+    - means route inside another route.
 
     app/
     └─ dashboard/
@@ -62,7 +55,7 @@
 
 
     /dashboard
-    /dashboard/settings
+    /dashboard/settings.         
 
 */
 
@@ -71,8 +64,7 @@
 
 /* params and searchParams
 
-  - params and searchParams both are available as a prop,
-    in page.tsx file of Server Component,
+  - params and searchParams both are available as a prop in page.tsx
     
   - params is used to access dynamic value from dynamic route.
 
@@ -81,8 +73,8 @@
 
   
   In client component we use:
-    - useParams()           to access dynamic value
-    - useSearchParams       to access and set query parameter
+    - useParams()             to access dynamic value
+    - useSearchParams()       to access and set query parameter
 
 */
 
@@ -142,6 +134,7 @@ export default async function ProductsPage({
 /* Dynamic route:
 
     - allow us to create one route that handles multiple URL values.
+
     - It is created using [] square bracket folder and 
       write parameter name inside it. 
            
@@ -162,7 +155,6 @@ export default async function ProductsPage({
 
 
 // app/products/[id]/page.tsx
-
 export default async function Page({
   params,
 }: {
@@ -178,6 +170,7 @@ export default async function Page({
     </div>
   );
 }
+
 
 // child component
 import { Suspense } from "react";
@@ -200,9 +193,10 @@ async function ProductDetails({
 
 // -----------------------------------------
 
+
 /* nested dynamic:
 
-    - allow us to create multiple dynamic URL segment within nested route structure.
+    - allow us to create multiple dynamic URL, within nested route structure.
 
   app/products/[category]/[id]/page.tsx
 
@@ -282,56 +276,58 @@ export default function ProductPage() {
 
 // -----------------------------------------------
 
-
-
 /* Catch-all Route and Optional Catch-all Route.
 
   - When the number of dynamic URL segments is not fixed, 
-    we use catch-all and optional catch-all route segments.
+    we use catch-all or optional catch-all route segments.
 
-  - They capture the remaining URL segments and 
+  - They capture the remaining URL segments(means url that come after fixed or parent route) and 
     return them as an array of strings.
+    
+    /docs/react/hooks/useState
+
+   - /docs              fixed or parent route
+   - /react             remaining 1
+   - /react/hooks       remaining 2
+
+    const slug = ["react", "hooks", "useState"];
+
+   
 
   1. Catch-all Route ([...slug])
 
-    - it is created by using single square brackets, 
-      with three dots followed by the parameter name inside bracket.
+    - It must capture atleast one url segment after fixed or parent route.
+      on fixed route Next.js returns 404(Not Found) error.
 
-    - It must matches one or more URL segments, but does not match the parent route.
-      on parent url Next.js returns 404(Not Found) error.
+    - It is created by using single square brackets, 
+      with three dots followed by the parameter name inside bracket.
 
 
   2. Optional Catch-all Route ([[...slug]])
 
+    - It capture zero or more URL segments after fixed or parent route.
+
     - it is created by using double square brackets, 
       with three dots followed by the parameter name inside brackets.
-
-    - It matches zero or more URL segments, including the parent route.
     
     
     1.  Catch-all Route  ([...slug])
-
-      Folder Structure
 
         app/
         └── docs/
             └── [...slug]/
                 └── page.tsx
-
-      Here, /docs is parent route.
         
       Requests handled:
 
-        ✅ /docs/react
-        ✅ /docs/react/hooks
-        ✅ /docs/react/hooks/useState
+        ✅/docs/react
+        ✅/docs/react/hooks
+        ✅/docs/react/hooks/useState
         ❌ /docs
 
 
     
     2.  Optional Catch-all Route  ([[...slug]])
-
-        Folder:
 
           app/
           └── docs/
@@ -396,7 +392,31 @@ async function Details({ params }: Props) {
 
 // -----------------------------------------------------------------------------------
 
+// not-found.tsx      
 
+/*  
+    - used to display a custom 404 UI when a requested route or resource is not found.
+    
+    - We can trigger it programmatically using notFound()
+
+    - if we not create it. Next.js has a default not-found response.
+
+app/
+ ├── not-found.tsx.            // if not create, have default one.
+ ├── page.tsx
+ └── dashboard/
+      ├── page.tsx
+      └── not-found.tsx.      // for  /dashboard url
+
+*/
+
+import { notFound } from "next/navigation";
+
+if (!user) {
+  notFound();
+}
+
+// --------------------------------------------------------------------------------
 
 /* error.tsx
 
