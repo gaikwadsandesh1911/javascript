@@ -150,10 +150,18 @@ export default async function ProductsPage() {
 
 /*. 4. Router cache
 
-    Next.js stores the RSC Payload of visited or prefetched route<Link>, in the browser.
+    Next.js stores the RSC Payload of visited or prefetched route <Link>, in the browser.
 
     That data is re-used during client side navigation, and also browser back, forward button
     instead of fetching from server every time.
+
+
+
+Prefetching means when a <Link> component enters the browser viewport, 
+Next.js automatically loads the required route resources (RSC payload) in the background,
+before the user clicks it,It makes navigation faster.
+
+Remember: Automatic prefetching generally happens in production, not development
 
 */
 
