@@ -1,6 +1,6 @@
 /*  Caching
      
-    means storing previously generated or fetched data
+    means storing previously generated data
     so, it can be re-use in future reqest.
 
 */
@@ -63,13 +63,13 @@ export default async function Page() {
 
 /* 2. Data cache
 
-      Next.js that stores the results of data-fetching operations, such as 
+      Next.js that cache the results of data-fetching operations, such as 
       API requests and database queries, and 
       
       reuses the cached data across multiple incoming requests 
       instead of executing the same operation every time.
 
-      - use cache" directive can be used to cache the result of a function across multiple requests.
+      - use cache" directive can be used to cache the return result of a function across multiple requests.
 
 */
 
@@ -130,7 +130,7 @@ export default async function UsersPage() {
      Next.js stores rendered output [ HTML + RSC Payload ] of
      statically rendered route, on sever.
 
-     For next subsequent requests, Next.js reuses that stoted output 
+     For next subsequent requests, Next.js reuses that stored output 
      instead of rendering the route again.
 
 */
@@ -157,7 +157,7 @@ export default async function ProductsPage() {
 
 
 
-Prefetching means when a <Link> component enters the browser viewport, 
+Prefetching is, when a <Link> component enters the browser viewport, 
 Next.js automatically loads the required route resources (RSC payload) in the background,
 before the user clicks it,It makes navigation faster.
 
@@ -202,13 +202,13 @@ const response = await fetch(
 
 /* " use cache"
       
-       'use cache' directive cache the result of a function, rendered output of component, and 
-       renderd output of entire page itself.
-        
-        we can use it at three levels:
+       'use cache'directive can be  used at three levels:
+
            - Function level:    Cache the result of a function.
+
            - Component level:   Cache the rendered output of a component.
-           - Page level:        Cache rendered output of page.
+
+           - Page level:        Cache rendered output of entire page.
 
      
         - cacheLife()     controls how long cache data remain fresh.
