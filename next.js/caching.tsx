@@ -304,10 +304,13 @@ async function ProductList() {
 // 3. page level caching.
 
 // app/products/page.tsx
+
+"use cache"
+
 import { cacheLife } from "next/cache";
 
 export default async function ProductsPage() {
-  "use cache";
+  
 
   cacheLife("hours");  
 
